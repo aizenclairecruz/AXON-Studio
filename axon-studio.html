@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AXON — Interactive AI Architecture & Perception Studio</title>
+
+  <!-- Google Fonts: Instrument Serif, Inter, and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F4F4F2',
+            stone: '#EAEAE6',
+            charcoal: '#141413',
+            obsidian: '#111010',
+            accent: '#EA580C',
+            cyanLab: '#0891B2',
+            limeBadge: '#C8E134',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       AXON DESIGN SYSTEM TOKENS (LIGHT-FIRST EDITORIAL + DARK MODE WORKSPACE)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F4F4F2;
+      --bg-secondary: #EAEAE6;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #F9F9F8;
+      --border-subtle: #DCDCD7;
+      --text-primary: #111010;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --pill-bg: #141413;
+      --pill-text: #FFFFFF;
+      --accent-orange: #EA580C;
+      --accent-cyan: #0891B2;
+      --shadow-card: 0 12px 32px -8px rgba(17, 16, 16, 0.08), 0 2px 6px -1px rgba(17, 16, 16, 0.04);
+      --shadow-float: 0 24px 48px -12px rgba(17, 16, 16, 0.16);
+    }
+
+    html.dark {
+      --bg-canvas: #0D0D0C;
+      --bg-secondary: #151513;
+      --bg-card: #1A1918;
+      --bg-card-subtle: #21201E;
+      --border-subtle: #2E2D2B;
+      --text-primary: #F4F4F2;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --pill-bg: #1F1E1C;
+      --pill-text: #F4F4F2;
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .theme-canvas {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .theme-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      color: var(--text-primary);
+    }
+
+    .theme-card-subtle {
+      background-color: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-border {
+      border-color: var(--border-subtle);
+    }
+
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    /* Editorial Serif Display Typography */
+    .display-serif {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+    }
+
+    /* ==========================================================================
+       PERSPECTIVE-RECEDING HERO CARD GALLERY
+       ========================================================================== */
+    .hero-gallery-stage {
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.45rem, 1.4vw, 1.15rem);
+      padding: 1.25rem 0.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .hero-strip-card {
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 18px 35px -10px rgba(17, 16, 16, 0.22);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    }
+
+    .hero-strip-card:hover {
+      transform: translateY(-8px) scale(1.04) !important;
+      box-shadow: 0 24px 44px -8px rgba(234, 88, 12, 0.28);
+      z-index: 20;
+    }
+
+    .strip-outer {
+      width: clamp(64px, 9.5vw, 132px);
+      height: clamp(138px, 20vw, 272px);
+      transform: rotateY(16deg);
+    }
+    .strip-outer-r {
+      width: clamp(64px, 9.5vw, 132px);
+      height: clamp(138px, 20vw, 272px);
+      transform: rotateY(-16deg);
+    }
+    .strip-mid-1 {
+      width: clamp(54px, 7.8vw, 108px);
+      height: clamp(118px, 16.5vw, 224px);
+      transform: rotateY(12deg);
+    }
+    .strip-mid-1-r {
+      width: clamp(54px, 7.8vw, 108px);
+      height: clamp(118px, 16.5vw, 224px);
+      transform: rotateY(-12deg);
+    }
+    .strip-mid-2 {
+      width: clamp(46px, 6.4vw, 88px);
+      height: clamp(100px, 13.5vw, 184px);
+      transform: rotateY(8deg);
+    }
+    .strip-mid-2-r {
+      width: clamp(46px, 6.4vw, 88px);
+      height: clamp(100px, 13.5vw, 184px);
+      transform: rotateY(-8deg);
+    }
+    .strip-inner {
+      width: clamp(38px, 5.2vw, 72px);
+      height: clamp(84px, 11vw, 148px);
+      transform: rotateY(4deg);
+    }
+    .strip-inner-r {
+      width: clamp(38px, 5.2vw, 72px);
+      height: clamp(84px, 11vw, 148px);
+      transform: rotateY(-4deg);
+    }
+    .strip-center {
+      width: clamp(34px, 4.4vw, 60px);
+      height: clamp(72px, 9.2vw, 124px);
+      transform: translateZ(0);
+    }
+
+    /* ==========================================================================
+       CUSTOM RANGE SLIDERS & TACTILE CONTROLS
+       ========================================================================== */
+    input[type="range"].axon-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--border-subtle);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].axon-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #EA580C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].axon-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].axon-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #EA580C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45);
+      cursor: pointer;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .page-view {
+      display: none;
+      animation: viewFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stacked-card-back-left {
+      transform: rotate(-5.5deg) translate(-28px, 10px);
+    }
+    .stacked-card-back-right {
+      transform: rotate(5.5deg) translate(28px, 12px);
+    }
+
+    @keyframes axonBoxPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(200, 225, 52, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(200, 225, 52, 0);
+      }
+    }
+
+    .cv-pulse-cue {
+      animation: axonBoxPulse 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
+
+  <!-- ========================================================================
+       FLOATING TOP NAVIGATION BAR (DESKTOP PILL + MOBILE HEADER)
+       ======================================================================== -->
+  <header class="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-10 pt-4 pb-2 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      
+      <!-- Left Floating Dark Charcoal Pill -->
+      <nav aria-label="Primary Navigation" class="pointer-events-auto bg-[#141413] text-white rounded-full px-2.5 py-2 flex items-center gap-1 sm:gap-2 shadow-lg border border-white/10">
+        <button onclick="navigateTo('home')" class="px-3.5 py-1.5 rounded-full font-sans font-bold tracking-tight text-base sm:text-lg text-white hover:text-orange-400 transition-colors flex items-center gap-2">
+          <span>AXON</span>
+        </button>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center gap-1 pr-2">
+          <button data-nav="home" onclick="navigateTo('home')" class="nav-link px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-white/15 text-white">Home</button>
+          <button data-nav="lab" onclick="navigateTo('lab')" class="nav-link px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-all">AXON Lab</button>
+          <button data-nav="architecture" onclick="navigateTo('architecture')" class="nav-link px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-all">How AI Works</button>
+          <button data-nav="guide" onclick="navigateTo('guide')" class="nav-link px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-all">Dictionary</button>
+          <button data-nav="about" onclick="navigateTo('about')" class="nav-link px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-all">About</button>
+        </div>
+      </nav>
+
+      <!-- Right Action Pills -->
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark or Light Mode" class="theme-card rounded-full px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 hover:border-orange-500/50 transition-all min-h-[42px]">
+          <span id="themeIcon" class="w-4 h-4 flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span id="themeLabel" class="hidden sm:inline">Dark Mode</span>
+        </button>
+
+        <button onclick="navigateTo('lab')" class="hidden sm:inline-flex items-center gap-2 bg-[#EA580C] hover:bg-[#D94E07] text-white font-medium text-xs px-4 py-2.5 rounded-full shadow-md transition-all min-h-[42px]">
+          <span>Try the Lab</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </button>
+
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="md:hidden bg-[#141413] text-white w-11 h-11 rounded-full flex items-center justify-center shadow-lg border border-white/10">
+          <svg id="hamburgerIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawer" class="hidden md:hidden pointer-events-auto max-w-7xl mx-auto mt-2 bg-[#141413] text-white rounded-3xl p-4 shadow-2xl border border-white/10">
+      <div class="flex flex-col gap-1.5">
+        <button data-nav="home" onclick="navigateTo('home'); toggleMobileMenu(false)" class="nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium bg-white/15 text-white flex items-center justify-between">
+          <span>01. Home</span>
+          <span class="font-mono text-[11px] text-zinc-400">OVERVIEW</span>
+        </button>
+        <button data-nav="lab" onclick="navigateTo('lab'); toggleMobileMenu(false)" class="nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium text-zinc-300 hover:bg-white/10 flex items-center justify-between">
+          <span>02. AXON Lab</span>
+          <span class="font-mono text-[11px] text-orange-400">5 TOOLS</span>
+        </button>
+        <button data-nav="architecture" onclick="navigateTo('architecture'); toggleMobileMenu(false)" class="nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium text-zinc-300 hover:bg-white/10 flex items-center justify-between">
+          <span>03. How AI Works</span>
+          <span class="font-mono text-[11px] text-zinc-400">BASICS</span>
+        </button>
+        <button data-nav="guide" onclick="navigateTo('guide'); toggleMobileMenu(false)" class="nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium text-zinc-300 hover:bg-white/10 flex items-center justify-between">
+          <span>04. Dictionary & Safety</span>
+          <span class="font-mono text-[11px] text-zinc-400">A–Z</span>
+        </button>
+        <button data-nav="about" onclick="navigateTo('about'); toggleMobileMenu(false)" class="nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium text-zinc-300 hover:bg-white/10 flex items-center justify-between">
+          <span>05. About AXON</span>
+          <span class="font-mono text-[11px] text-zinc-400">STORY</span>
+        </button>
+      </div>
+      <div class="mt-3 pt-3 border-t border-white/10">
+        <button onclick="navigateTo('lab'); toggleMobileMenu(false)" class="w-full bg-[#EA580C] text-white font-medium text-sm py-3 rounded-2xl flex items-center justify-center gap-2">
+          <span>Open 5 Interactive Tools</span>
+          <span>↗</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#141413] text-white text-xs font-mono px-4 py-3 rounded-full shadow-xl border border-white/15 flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>
+      <span id="toastMessage">Done</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER (5 CORE VIEWS)
+       ======================================================================== -->
+  <main class="flex-1">
+
+    <!-- ======================================================================
+         VIEW 01: HOME
+         ====================================================================== -->
+    <section id="view-home" class="page-view active">
+      
+      <!-- 1. HERO SECTION (WARM ALABASTER CANVAS) -->
+      <div class="px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12 pb-16 sm:pb-24 text-center">
+        <div class="max-w-5xl mx-auto">
+          <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase theme-text-secondary mb-4">
+            INTERACTIVE AI LEARNING STUDIO
+          </p>
+          <h1 class="display-serif text-5xl sm:text-7xl lg:text-[84px] font-normal max-w-3xl mx-auto mb-6 sm:mb-8">
+            One studio.<br />Every intelligence layer.
+          </h1>
+        </div>
+
+        <!-- Perspective-Receding 9-Card Visual Strip -->
+        <div class="hero-gallery-stage my-4 sm:my-6 select-none" aria-label="Interactive AI Layers Visual Strip">
+          <!-- Card 1: Word Splitter (Token & Temp) -->
+          <div onclick="openLabModule(0)" title="Word Splitter (Token & Temp)" class="hero-strip-card strip-outer bg-[#122624] flex items-center justify-center">
+            <svg viewBox="0 0 120 260" class="w-full h-full">
+              <defs>
+                <linearGradient id="waveGrad1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#34D399" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#0891B2" stop-opacity="0.25"/>
+                </linearGradient>
+              </defs>
+              <g fill="none" stroke="url(#waveGrad1)" stroke-width="1.2">
+                <path d="M-10,40 Q40,10 60,130 T130,220" />
+                <path d="M-10,55 Q45,25 65,135 T130,205" />
+                <path d="M-10,70 Q50,40 70,140 T130,190" />
+                <path d="M-10,85 Q55,55 75,145 T130,175" />
+                <path d="M-10,100 Q60,70 80,150 T130,160" />
+                <path d="M-10,115 Q65,85 85,155 T130,145" />
+                <path d="M-10,130 Q70,100 90,160 T130,130" />
+                <path d="M-10,145 Q75,115 95,165 T130,115" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Card 2: Prompt Builder (Prompt Architect) -->
+          <div onclick="openLabModule(1)" title="Prompt Builder (Prompt Architect)" class="hero-strip-card strip-mid-1 bg-[#2E1A7A] flex items-center justify-center">
+            <svg viewBox="0 0 120 220" class="w-full h-full">
+              <g fill="none" stroke="#C4B5FD" stroke-width="1.2" opacity="0.85">
+                <ellipse cx="60" cy="110" rx="44" ry="22" transform="rotate(-25 60 110)"/>
+                <ellipse cx="60" cy="110" rx="38" ry="19" transform="rotate(-10 60 110)"/>
+                <ellipse cx="60" cy="110" rx="32" ry="16" transform="rotate(10 60 110)"/>
+                <ellipse cx="60" cy="110" rx="26" ry="13" transform="rotate(30 60 110)"/>
+                <ellipse cx="60" cy="110" rx="20" ry="10" transform="rotate(55 60 110)"/>
+                <ellipse cx="60" cy="110" rx="14" ry="7" transform="rotate(80 60 110)"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Card 3: Image Unblurrer (Diffusion Sandbox) -->
+          <div onclick="openLabModule(2)" title="Image Unblurrer (Diffusion Sandbox)" class="hero-strip-card strip-mid-2 bg-[#EA580C] flex items-center justify-center">
+            <svg viewBox="0 0 100 180" class="w-full h-full">
+              <g fill="none" stroke="#FDE047" stroke-width="1.2" opacity="0.9">
+                <circle cx="50" cy="90" r="30"/>
+                <circle cx="50" cy="76" r="18"/>
+                <circle cx="62" cy="83" r="18"/>
+                <circle cx="62" cy="97" r="18"/>
+                <circle cx="50" cy="104" r="18"/>
+                <circle cx="38" cy="97" r="18"/>
+                <circle cx="38" cy="83" r="18"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Card 4: AI Vision & Map (Machine Perception) -->
+          <div onclick="openLabModule(3)" title="AI Vision & Map (Machine Perception)" class="hero-strip-card strip-inner bg-[#103766] flex items-center justify-center">
+            <svg viewBox="0 0 80 150" class="w-full h-full">
+              <path d="M0 35H80M0 75H80M0 115H80M25 0V150M55 0V150" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1"/>
+              <rect x="14" y="45" width="52" height="60" fill="none" stroke="#C8E134" stroke-width="1.4"/>
+              <polygon points="40,54 58,68 51,94 27,92 22,68" fill="#38BDF8" fill-opacity="0.75"/>
+            </svg>
+          </div>
+
+          <!-- Card 5: Phone Chip vs. Cloud (Cloud vs. Edge NPU) -->
+          <div onclick="openLabModule(4)" title="Phone Chip vs. Cloud (Cloud vs. Edge NPU)" class="hero-strip-card strip-center bg-[#C8E134] flex items-center justify-center">
+            <svg viewBox="0 0 64 124" class="w-full h-full">
+              <path d="M0 30H64M0 62H64M0 94H64M20 0V124M44 0V124" stroke="#141413" stroke-opacity="0.16" stroke-width="1"/>
+              <rect x="16" y="46" width="32" height="32" rx="6" fill="#141413" stroke="#3F6212" stroke-width="2"/>
+              <rect x="22" y="52" width="20" height="20" rx="3" fill="none" stroke="#C8E134" stroke-width="1.2"/>
+            </svg>
+          </div>
+
+          <!-- Card 6: Word Splitter (Token & Temp) -->
+          <div onclick="openLabModule(0)" title="Word Splitter (Token & Temp)" class="hero-strip-card strip-inner-r bg-[#122624] hidden sm:flex items-center justify-center">
+            <svg viewBox="0 0 80 150" class="w-full h-full">
+              <g fill="none" stroke="#34D399" stroke-width="1.1" opacity="0.75">
+                <path d="M-5,25 Q30,10 40,75 T85,125" />
+                <path d="M-5,40 Q35,25 45,80 T85,110" />
+                <path d="M-5,55 Q40,40 50,85 T85,95" />
+                <path d="M-5,70 Q45,55 55,90 T85,80" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Card 7: Prompt Builder (Prompt Architect) -->
+          <div onclick="openLabModule(1)" title="Prompt Builder (Prompt Architect)" class="hero-strip-card strip-mid-2-r bg-[#2E1A7A] hidden sm:flex items-center justify-center">
+            <svg viewBox="0 0 100 180" class="w-full h-full">
+              <g fill="none" stroke="#C4B5FD" stroke-width="1.2" opacity="0.85">
+                <ellipse cx="50" cy="90" rx="36" ry="18" transform="rotate(25 50 90)"/>
+                <ellipse cx="50" cy="90" rx="28" ry="14" transform="rotate(55 50 90)"/>
+                <ellipse cx="50" cy="90" rx="20" ry="10" transform="rotate(85 50 90)"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Card 8: Image Unblurrer (Diffusion Sandbox) -->
+          <div onclick="openLabModule(2)" title="Image Unblurrer (Diffusion Sandbox)" class="hero-strip-card strip-mid-1-r bg-[#EA580C] flex items-center justify-center">
+            <svg viewBox="0 0 120 220" class="w-full h-full">
+              <g fill="none" stroke="#FDE047" stroke-width="1.3" opacity="0.9">
+                <circle cx="60" cy="110" r="36"/>
+                <circle cx="60" cy="92" r="22"/>
+                <circle cx="75" cy="101" r="22"/>
+                <circle cx="75" cy="119" r="22"/>
+                <circle cx="60" cy="128" r="22"/>
+                <circle cx="45" cy="119" r="22"/>
+                <circle cx="45" cy="101" r="22"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Card 9: AI Vision & Map (Machine Perception) -->
+          <div onclick="openLabModule(3)" title="AI Vision & Map (Machine Perception)" class="hero-strip-card strip-outer-r bg-[#103766] flex items-center justify-center">
+            <svg viewBox="0 0 120 260" class="w-full h-full">
+              <path d="M0 60H120M0 130H120M0 200H120M40 0V260M80 0V260" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1"/>
+              <rect x="22" y="80" width="76" height="100" fill="none" stroke="#C8E134" stroke-width="1.6"/>
+              <polygon points="60,94 86,118 76,162 42,158 34,118" fill="#38BDF8" fill-opacity="0.78"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Hero Subtitle & Quick-Test Prompt Bar -->
+        <div class="max-w-xl mx-auto mt-6 sm:mt-8">
+          <p class="text-sm sm:text-base theme-text-secondary leading-relaxed mb-6 px-2">
+            See what happens behind the screen when you use AI—test how it reads words, follows instructions, creates images, and runs on your phone.
+          </p>
+
+          <!-- Floating Dark Charcoal Prompt Bar -->
+          <form onsubmit="handleHeroPromptSubmit(event)" class="bg-[#141413] text-white rounded-full p-1.5 pl-5 flex items-center justify-between gap-2 shadow-xl border border-white/10 max-w-md mx-auto focus-within:ring-2 focus-within:ring-[#EA580C]">
+            <input
+              id="heroPromptInput"
+              type="text"
+              placeholder="Type any sentence to see how AI reads it..."
+              aria-label="Type a sentence to test"
+              class="bg-transparent text-white placeholder-zinc-400 text-xs sm:text-sm w-full focus:outline-none"
+            />
+            <button type="submit" aria-label="Test in AXON Lab" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#EA580C] hover:bg-[#D94E07] text-white flex items-center justify-center flex-shrink-0 transition-transform active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </button>
+          </form>
+
+          <p class="font-mono text-[10px] tracking-widest uppercase theme-text-secondary mt-3">
+            FREE TO USE • NO SIGN-UP NEEDED
+          </p>
+        </div>
+      </div>
+
+      <!-- 2. DARK MODULAR SHOWCASE SECTION (DEEP CHARCOAL #111010) -->
+      <div class="bg-[#111010] text-[#F4F4F2] py-16 sm:py-24 px-4 sm:px-6 lg:px-10">
+        <div class="max-w-7xl mx-auto">
+          <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+            <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-zinc-400 mb-3">
+              THE AXON LAB // 5 SIMPLE TOOLS
+            </p>
+            <h2 class="display-serif text-4xl sm:text-6xl font-normal mb-3">
+              Five core engines.<br />One interactive AI lab.
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-400">
+              No confusing textbooks. Just click a tool and play with the controls.
+            </p>
+          </div>
+
+          <!-- 5-Module Showcase Cards -->
+          <div id="showcaseCardsContainer" class="grid grid-cols-1 md:grid-cols-5 gap-3.5 sm:gap-4">
+            
+            <!-- Engine 01 -->
+            <div onclick="openLabModule(0)" class="showcase-engine-card group bg-[#1A1918] hover:bg-[#22211F] border border-[#2E2D2B] hover:border-emerald-400/50 rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all flex md:flex-col items-center md:items-stretch gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-44 rounded-xl bg-[#122624] flex-shrink-0 overflow-hidden relative flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                  <g fill="none" stroke="#34D399" stroke-width="1.3" opacity="0.85">
+                    <path d="M-10,30 Q50,0 80,80 T170,130" />
+                    <path d="M-10,45 Q55,15 85,85 T170,115" />
+                    <path d="M-10,60 Q60,30 90,90 T170,100" />
+                    <path d="M-10,75 Q65,45 95,95 T170,85" />
+                    <path d="M-10,90 Q70,60 100,100 T170,70" />
+                  </g>
+                </svg>
+              </div>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">01 // TOKEN & TEMP</span>
+                  <h3 class="font-sans font-semibold text-base text-white mt-0.5">Word Splitter (Token & Temp)</h3>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">This tool shows how an AI breaks your sentence down into smaller word pieces called tokens so it can read them as numbers. You can also slide the creativity meter up or down to see how the AI shifts from giving safe, predictable answers to wild, imaginative ones.</p>
+                </div>
+                <span class="font-mono text-[11px] text-emerald-400 mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Try tool <span>↗</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Engine 02 -->
+            <div onclick="openLabModule(1)" class="showcase-engine-card group bg-[#1A1918] hover:bg-[#22211F] border border-[#2E2D2B] hover:border-violet-400/50 rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all flex md:flex-col items-center md:items-stretch gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-44 rounded-xl bg-[#2E1A7A] flex-shrink-0 overflow-hidden relative flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                  <g fill="none" stroke="#C4B5FD" stroke-width="1.3" opacity="0.9">
+                    <ellipse cx="80" cy="80" rx="56" ry="26" transform="rotate(-25 80 80)"/>
+                    <ellipse cx="80" cy="80" rx="46" ry="21" transform="rotate(5 80 80)"/>
+                    <ellipse cx="80" cy="80" rx="36" ry="16" transform="rotate(35 80 80)"/>
+                    <ellipse cx="80" cy="80" rx="26" ry="11" transform="rotate(65 80 80)"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">02 // PROMPT ARCHITECT</span>
+                  <h3 class="font-sans font-semibold text-base text-white mt-0.5">Prompt Builder (Prompt Architect)</h3>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">This simulator demonstrates how adding clear details—like a specific role, step-by-step thinking, and formatting rules—dramatically improves AI answers. It scores your prompt's clarity and shows a side-by-side comparison between a vague request and a well-structured one.</p>
+                </div>
+                <span class="font-mono text-[11px] text-violet-300 mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Try tool <span>↗</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Engine 03 -->
+            <div onclick="openLabModule(2)" class="showcase-engine-card group bg-[#1A1918] hover:bg-[#22211F] border border-[#2E2D2B] hover:border-orange-400/50 rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all flex md:flex-col items-center md:items-stretch gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-44 rounded-xl bg-[#EA580C] flex-shrink-0 overflow-hidden relative flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                  <g fill="none" stroke="#FDE047" stroke-width="1.4" opacity="0.95">
+                    <circle cx="80" cy="80" r="46"/>
+                    <circle cx="80" cy="58" r="26"/>
+                    <circle cx="99" cy="69" r="26"/>
+                    <circle cx="99" cy="91" r="26"/>
+                    <circle cx="80" cy="102" r="26"/>
+                    <circle cx="61" cy="91" r="26"/>
+                    <circle cx="61" cy="69" r="26"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">03 // DIFFUSION SANDBOX</span>
+                  <h3 class="font-sans font-semibold text-base text-white mt-0.5">Image Unblurrer (Diffusion Sandbox)</h3>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">This canvas shows how AI image generators start with pure random static and gradually clean it up step by step into a clear picture. Dragging the denoising slider lets you watch a blurry, noisy mess transform into sharp shapes and colors right before your eyes.</p>
+                </div>
+                <span class="font-mono text-[11px] text-orange-400 mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Try tool <span>↗</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Engine 04 -->
+            <div onclick="openLabModule(3)" class="showcase-engine-card group bg-[#1A1918] hover:bg-[#22211F] border border-[#2E2D2B] hover:border-sky-400/50 rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all flex md:flex-col items-center md:items-stretch gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-44 rounded-xl bg-[#103766] flex-shrink-0 overflow-hidden relative flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                  <path d="M0 40H160M0 80H160M0 120H160M40 0V160M80 0V160M120 0V160" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1"/>
+                  <rect x="34" y="34" width="92" height="92" fill="none" stroke="#C8E134" stroke-width="1.6"/>
+                  <polygon points="80,46 112,72 100,114 58,110 48,72" fill="#38BDF8" fill-opacity="0.8"/>
+                </svg>
+              </div>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">04 // MACHINE PERCEPTION</span>
+                  <h3 class="font-sans font-semibold text-base text-white mt-0.5">AI Vision & Map (Machine Perception)</h3>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">In camera mode, you can tap objects in a scene to see how AI draws boxes around items and calculates how sure it is about what they are. In word-map mode, you can compare two words on a grid to see how the AI groups related ideas close together by meaning.</p>
+                </div>
+                <span class="font-mono text-[11px] text-sky-400 mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Try tool <span>↗</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Engine 05 -->
+            <div onclick="openLabModule(4)" class="showcase-engine-card group bg-[#1A1918] hover:bg-[#22211F] border border-[#2E2D2B] hover:border-lime-400/50 rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all flex md:flex-col items-center md:items-stretch gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-44 rounded-xl bg-[#C8E134] flex-shrink-0 overflow-hidden relative flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                  <path d="M0 40H160M0 80H160M0 120H160M40 0V160M80 0V160M120 0V160" stroke="#141413" stroke-opacity="0.16" stroke-width="1"/>
+                  <rect x="46" y="46" width="68" height="68" rx="12" fill="#141413" stroke="#3F6212" stroke-width="2.5"/>
+                  <rect x="60" y="60" width="40" height="40" rx="6" fill="none" stroke="#C8E134" stroke-width="1.6"/>
+                </svg>
+              </div>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">05 // CLOUD VS. EDGE NPU</span>
+                  <h3 class="font-sans font-semibold text-base text-white mt-0.5">Phone Chip vs. Cloud (Cloud vs. Edge NPU)</h3>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">This switch lets you compare running an AI task over the internet on big cloud servers versus running it directly on your phone's built-in AI chip. Flipping between the two reveals the real-world trade-offs in response speed, battery drain, offline access, and personal data privacy.</p>
+                </div>
+                <span class="font-mono text-[11px] text-[#C8E134] mt-3 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Try tool <span>↗</span>
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Showcase Controls -->
+          <div class="flex flex-col items-center mt-10 gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="cycleShowcaseHighlight(-1)" aria-label="Previous Tool" class="w-9 h-9 rounded-full border border-zinc-700 hover:border-white text-zinc-300 hover:text-white flex items-center justify-center transition-colors">
+                ←
+              </button>
+              <button onclick="cycleShowcaseHighlight(1)" aria-label="Next Tool" class="w-9 h-9 rounded-full border border-zinc-700 hover:border-white text-zinc-300 hover:text-white flex items-center justify-center transition-colors">
+                →
+              </button>
+            </div>
+            <button onclick="navigateTo('lab')" class="font-mono text-[11px] uppercase tracking-widest text-zinc-400 hover:text-[#EA580C] transition-colors">
+              OPEN ALL 5 TOOLS IN AXON LAB ↗
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. INTERACTIVE STACK & FILTER SECTION (SOFT STONE #EAEAE6) -->
+      <div class="theme-secondary py-16 sm:py-24 px-4 sm:px-6 lg:px-10 overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase theme-text-secondary mb-3">
+              QUICK PREVIEW
+            </p>
+            <h2 class="display-serif text-4xl sm:text-6xl font-normal mb-3">
+              Intelligence, in your hands.
+            </h2>
+            <p class="text-xs sm:text-sm theme-text-secondary">
+              Click any tab below for a quick look at what each AI tool does.
+            </p>
+          </div>
+
+          <!-- Centerpiece Fanned Stack + Live Interactive Mini-Widget -->
+          <div class="relative flex items-center justify-center my-6 sm:my-10">
+            
+            <!-- Left Floating Micro-Badge Card -->
+            <div onclick="setHomeStackTab(3)" class="hidden lg:flex flex-col items-center gap-2 cursor-pointer mr-8 hover:-translate-y-1 transition-transform">
+              <div class="w-28 h-28 rounded-2xl bg-[#103766] p-3 shadow-lg flex items-center justify-center border border-white/10">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <rect x="18" y="18" width="64" height="64" fill="none" stroke="#C8E134" stroke-width="2"/>
+                  <polygon points="50,26 72,44 64,74 34,70 28,44" fill="#38BDF8" fill-opacity="0.85"/>
+                </svg>
+              </div>
+              <span class="bg-[#C8E134] text-[#111010] font-mono text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
+                98% SURE
+              </span>
+            </div>
+
+            <!-- Stacked Centerpiece Container -->
+            <div class="relative w-full max-w-xl mx-auto">
+              <div class="hidden sm:block absolute inset-0 theme-card rounded-3xl stacked-card-back-left opacity-85 pointer-events-none p-6">
+                <span class="font-mono text-[10px] theme-text-secondary">PHONE CHIP SPEED</span>
+                <div class="display-serif text-4xl mt-4">12 ms</div>
+              </div>
+
+              <div class="hidden sm:block absolute inset-0 bg-[#EA580C] rounded-3xl stacked-card-back-right opacity-90 pointer-events-none p-6 text-white">
+                <span class="font-mono text-[10px] uppercase">IMAGE CLEAR</span>
+              </div>
+
+              <!-- Front Active Interactive Preview Card -->
+              <div id="homeStackActiveCard" class="relative z-10 theme-card rounded-3xl p-5 sm:p-7 transition-all">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- Right Floating Micro-Badge Card -->
+            <div onclick="setHomeStackTab(4)" class="hidden lg:flex flex-col items-center gap-2 cursor-pointer ml-8 hover:-translate-y-1 transition-transform">
+              <span class="bg-[#EA580C] text-white font-mono text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
+                OFFLINE AI
+              </span>
+              <div class="w-28 h-28 rounded-2xl theme-card p-4 shadow-lg flex flex-col justify-center">
+                <span class="display-serif text-4xl leading-none">12<span class="text-lg font-sans ml-0.5">ms</span></span>
+                <span class="font-mono text-[9px] theme-text-secondary mt-1.5 uppercase">INSTANT REPLY</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal Pill-Tab Selector Bar -->
+          <div class="flex justify-center mt-8">
+            <div role="tablist" aria-label="Interactive Preview Selector" class="theme-card rounded-full p-1.5 inline-flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+              <button data-stack-tab="0" onclick="setHomeStackTab(0)" class="stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-[#EA580C] text-white shadow-sm">
+                Tokenization
+              </button>
+              <button data-stack-tab="1" onclick="setHomeStackTab(1)" class="stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500">
+                Prompting
+              </button>
+              <button data-stack-tab="2" onclick="setHomeStackTab(2)" class="stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500">
+                Diffusion
+              </button>
+              <button data-stack-tab="3" onclick="setHomeStackTab(3)" class="stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500">
+                Perception
+              </button>
+              <button data-stack-tab="4" onclick="setHomeStackTab(4)" class="stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500">
+                Edge NPU
+              </button>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button onclick="navigateTo('lab')" class="font-mono text-[11px] uppercase tracking-widest theme-text-secondary hover:text-[#EA580C] transition-colors">
+              TRY FULL CONTROLS IN AXON LAB →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ORIGIN & CREATOR SNAPSHOT SECTION (WARM ALABASTER) -->
+      <div class="py-16 sm:py-24 px-4 sm:px-6 lg:px-10">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          
+          <!-- Left Column: The Story Behind AXON -->
+          <div class="lg:col-span-6 space-y-4">
+            <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#EA580C]">
+              WHY WE BUILT THIS
+            </p>
+            <h2 class="display-serif text-4xl sm:text-6xl font-normal">
+              The Story Behind AXON
+            </h2>
+            <p class="text-sm sm:text-base theme-text-secondary leading-relaxed">
+              In the human brain, an axon is the tiny pathway that carries signals from one brain cell to another—allowing us to see, think, and make sense of the world around us.
+            </p>
+            <p class="text-sm sm:text-base theme-text-secondary leading-relaxed">
+              We named this platform AXON because it traces that exact kind of journey inside Artificial Intelligence. Instead of leaving AI as a mysterious "black box," it shows how information travels step by step: from the words you type, to how the system understands meaning, builds images out of static, and runs on your phone's hardware.
+            </p>
+            <p class="text-sm sm:text-base theme-text-secondary leading-relaxed">
+              Rather than burying you in boring walls of technical jargon, AXON gives students and everyday users five hands-on tools to test, tweak, and see how AI really works right inside their browser—no sign-ups or setup needed.
+            </p>
+          </div>
+
+          <!-- Right Column: Dark Charcoal Creator Card (Synced with About Profile) -->
+          <div class="lg:col-span-6">
+            <div class="bg-[#141413] text-white rounded-3xl p-7 sm:p-9 shadow-xl border border-white/10">
+              <div class="flex items-center justify-between mb-3">
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400">
+                  DEVELOPER & DESIGNER
+                </p>
+                <span class="w-2 h-2 rounded-full bg-[#C8E134]"></span>
+              </div>
+              <h3 class="display-serif text-3xl sm:text-4xl text-white">
+                Curiosity is the stack.
+              </h3>
+
+              <!-- Synced Creator Snapshot Row -->
+              <div class="flex items-start gap-4 my-4 pb-4 border-b border-white/10">
+                <img
+                  src="aizen.jpg"
+                  alt="Aizen Claire Cruz — Developer & Designer of AXON"
+                  onerror="this.onerror=null;this.src='https://placehold.co/76x100/1F1E1C/EA580C?text=AC';"
+                  style="width: 76px; height: 100px; flex-shrink: 0; border-radius: 12px; object-fit: cover; object-position: 50% 58%; border: 1.5px solid #ea580c;"
+                />
+                <div class="min-w-0">
+                  <p class="text-base font-semibold text-white leading-snug">
+                    Aizen Claire Cruz
+                  </p>
+                  <p class="font-mono text-[11px] text-zinc-400 mt-0.5 mb-2">
+                    BSIT — Mobile & Web Development • Trimex Colleges
+                  </p>
+                  <p class="text-xs text-zinc-300 leading-relaxed">
+                    Conceptualized, designed, and built AXON from scratch to turn complex AI mechanics into visual, hands-on browser tools for desktop and mobile.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Role Pills & Quick Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-zinc-200 font-mono text-[11px]">UI/UX Design</span>
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-zinc-200 font-mono text-[11px]">5 Interactive Tools</span>
+                </div>
+                <button onclick="navigateTo('about')" class="font-mono text-[11px] text-[#EA580C] hover:underline">
+                  Full Bio ↗
+                </button>
+              </div>
+
+              <!-- Tech Stack Row -->
+              <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-zinc-400">MADE WITH</span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-md border border-white/15 font-mono text-[11px] text-zinc-200">HTML5</span>
+                  <span class="px-2.5 py-1 rounded-md border border-white/15 font-mono text-[11px] text-zinc-200">CSS3</span>
+                  <span class="px-2.5 py-1 rounded-md border border-white/15 font-mono text-[11px] text-zinc-200">JavaScript</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         VIEW 02: AXON LAB (5 SIMPLE INTERACTIVE TOOLS)
+         ====================================================================== -->
+    <section id="view-lab" class="page-view py-8 sm:py-12 px-4 sm:px-6 lg:px-10">
+      <div class="max-w-7xl mx-auto">
+        
+        <!-- Lab Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
+          <div>
+            <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#EA580C] mb-2">
+              5 INTERACTIVE TOOLS IN ONE PLACE
+            </p>
+            <h1 class="display-serif text-4xl sm:text-6xl font-normal">
+              AXON Lab
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm theme-text-secondary max-w-md">
+            Pick any tool below, move the sliders or buttons, and watch how AI reacts in real time.
+          </p>
+        </div>
+
+        <!-- Horizontally Scrollable Module Selector Tabs -->
+        <div role="tablist" aria-label="AXON Lab Simulators" class="theme-card rounded-2xl sm:rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-8">
+          <button data-lab-tab="0" onclick="switchLabModule(0)" class="lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all bg-[#EA580C] text-white shadow-sm min-h-[40px]">
+            01. Word Splitter
+          </button>
+          <button data-lab-tab="1" onclick="switchLabModule(1)" class="lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500 min-h-[40px]">
+            02. Prompt Builder
+          </button>
+          <button data-lab-tab="2" onclick="switchLabModule(2)" class="lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500 min-h-[40px]">
+            03. Image Unblurrer
+          </button>
+          <button data-lab-tab="3" onclick="switchLabModule(3)" class="lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500 min-h-[40px]">
+            04. AI Vision & Word Map
+          </button>
+          <button data-lab-tab="4" onclick="switchLabModule(4)" class="lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500 min-h-[40px]">
+            05. Phone Chip vs. Cloud
+          </button>
+        </div>
+
+        <!-- ==================================================================
+             MODULE 01: WORD SPLITTER (TOKEN & CREATIVITY)
+             ================================================================== -->
+        <div id="lab-module-0" class="lab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Controls Pane -->
+          <div class="lg:col-span-5 theme-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-[#0891B2]">01 // TOKEN & CREATIVITY</span>
+                <button type="button" onclick="resetTokenizer()" class="font-mono text-[11px] theme-text-secondary hover:text-[#EA580C]">Reset ↺</button>
+              </div>
+              <h2 class="display-serif text-3xl">Word Splitter (Token & Creativity)</h2>
+              <p class="text-xs theme-text-secondary leading-relaxed">
+                Select any of the 5 built-in offline presets to test the Creativity Dial, next-word guesses, and sample AI replies—or use the separate custom typing box below just to split your own words into token pills.
+              </p>
+
+              <!-- 5 Quick Preset Buttons + Read-Only Locked Preset Display -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="font-mono text-[10px] uppercase theme-text-secondary">5 QUICK PRESETS (READ-ONLY)</label>
+                  <span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">AI REPLY READY</span>
+                </div>
+                <div id="tokenizerPresetButtons" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-tok-preset="0" onclick="selectTokenizerPreset(0)" class="tok-preset-btn bg-[#EA580C] text-white px-3 py-1.5 rounded-full text-xs font-medium transition-colors">1. How AI Reads</button>
+                  <button type="button" data-tok-preset="1" onclick="selectTokenizerPreset(1)" class="tok-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-1.5 rounded-full text-xs transition-colors">2. Robot in Manila</button>
+                  <button type="button" data-tok-preset="2" onclick="selectTokenizerPreset(2)" class="tok-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-1.5 rounded-full text-xs transition-colors">3. Blue Sky Science</button>
+                  <button type="button" data-tok-preset="3" onclick="selectTokenizerPreset(3)" class="tok-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-1.5 rounded-full text-xs transition-colors">4. Study Cafe Tagline</button>
+                  <button type="button" data-tok-preset="4" onclick="selectTokenizerPreset(4)" class="tok-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-1.5 rounded-full text-xs transition-colors">5. Future Phones</button>
+                </div>
+
+                <!-- Non-Editable Preset Sentence Display -->
+                <div id="labLockedPresetBox" class="theme-card-subtle rounded-2xl p-3.5 border border-[#EA580C]/40 select-text">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-mono text-[9px] uppercase tracking-wider text-[#EA580C] font-semibold">LOCKED PRESET SENTENCE</span>
+                    <span class="font-mono text-[9px] theme-text-secondary">NON-EDITABLE</span>
+                  </div>
+                  <p id="labLockedPresetText" class="text-xs sm:text-sm font-medium leading-relaxed">
+                    AI reads words as numbered pieces called tokens!
+                  </p>
+                </div>
+              </div>
+
+              <!-- Separate Custom Typing Box (Token Splitting Only — No AI Reply / Next Word Guesses) -->
+              <div id="labCustomTokenContainer" class="theme-card-subtle rounded-2xl p-3.5 space-y-2.5 border border-dashed theme-border transition-all">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="labCustomTokenInput" class="font-mono text-[10px] uppercase font-semibold tracking-wider text-[#0891B2]">CUSTOM TYPING BOX</label>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="clearCustomTokenBtn" onclick="clearCustomTokenizer()" class="hidden font-mono text-[9px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-500/25 transition-colors">
+                      Clear ×
+                    </button>
+                    <span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-zinc-500/15 theme-text-secondary">TOKENIZER ONLY • OFFLINE</span>
+                  </div>
+                </div>
+                <textarea
+                  id="labCustomTokenInput"
+                  rows="2"
+                  onfocus="activateCustomTokenizer()"
+                  oninput="activateCustomTokenizer()"
+                  placeholder="Type or paste your own sentence here to split it into numbered token pills..."
+                  class="w-full theme-card rounded-xl p-3 font-mono text-xs sm:text-[13px] leading-relaxed tracking-tight placeholder:font-sans placeholder:italic placeholder:text-zinc-400 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:ring-2 focus:ring-[#0891B2] transition-all"
+                ></textarea>
+              </div>
+
+              <!-- Per-Preset Creativity Dial + Slider (0.0 to 1.5) -->
+              <div class="theme-card-subtle rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <label for="labTempSlider" class="font-mono text-[11px] uppercase font-semibold block">CREATIVITY DIAL</label>
+                    <span id="labDialPresetLabel" class="font-mono text-[10px] text-[#0891B2] block mt-0.5">Preset 1: Explainer Dial</span>
+                  </div>
+
+                  <!-- Live SVG Creativity Dial Gauge -->
+                  <div class="flex items-center gap-2.5">
+                    <svg viewBox="0 0 120 68" class="w-20 h-11 overflow-visible" aria-hidden="true">
+                      <path d="M 14 58 A 46 46 0 0 1 106 58" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="8" stroke-linecap="round" />
+                      <path d="M 14 58 A 46 46 0 0 1 42 16" fill="none" stroke="#0891B2" stroke-width="8" stroke-linecap="round" />
+                      <path d="M 46 14 A 46 46 0 0 1 74 14" fill="none" stroke="#EA580C" stroke-width="8" stroke-linecap="round" />
+                      <path d="M 78 16 A 46 46 0 0 1 106 58" fill="none" stroke="#C8E134" stroke-width="8" stroke-linecap="round" />
+                      <g id="creativityDialNeedle" transform="rotate(-6 60 58)">
+                        <line x1="60" y1="58" x2="60" y2="18" stroke="#EA580C" stroke-width="3" stroke-linecap="round" />
+                        <circle cx="60" cy="58" r="5" fill="#141413" stroke="#EA580C" stroke-width="2" />
+                      </g>
+                    </svg>
+                    <div class="text-right">
+                      <span id="labTempValue" class="font-mono text-sm font-bold text-[#EA580C] block">0.7</span>
+                      <span id="labTempModeBadge" class="font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-orange-500/15 text-[#EA580C]">BALANCED</span>
+                    </div>
+                  </div>
+                </div>
+
+                <input id="labTempSlider" type="range" min="0" max="1.5" step="0.1" value="0.7" oninput="updateTokenizerLab()" class="axon-slider" />
+                <div class="flex justify-between font-mono text-[10px] theme-text-secondary">
+                  <span>0.0 Safe</span>
+                  <span>0.7 Balanced</span>
+                  <span>1.5 Wild</span>
+                </div>
+                <p id="labDialBehaviorNote" class="text-[11px] theme-text-secondary pt-1 border-t theme-border">
+                  Balanced Dial: Uses a clear everyday analogy while keeping the explanation accurate.
+                </p>
+              </div>
+            </div>
+
+            <!-- Context Meter Bar (Out of 4096) -->
+            <div class="theme-card-subtle rounded-2xl p-4">
+              <div class="flex justify-between font-mono text-[11px] mb-1.5">
+                <span>CONTEXT METER (OUT OF 4,096)</span>
+                <span id="labContextPct" class="text-[#0891B2] font-semibold">10 / 4,096 (0.24%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-zinc-300/40 dark:bg-zinc-700/50 overflow-hidden">
+                <div id="labContextBar" class="h-full bg-[#0891B2] rounded-full transition-all duration-200" style="width: 3%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output & Telemetry Pane -->
+          <div class="lg:col-span-7 theme-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+            <div>
+              <!-- Live Stats Strip -->
+              <div class="grid grid-cols-3 gap-3 mb-5">
+                <div class="theme-card-subtle rounded-2xl p-3.5">
+                  <span class="font-mono text-[10px] theme-text-secondary uppercase">PIECE COUNT</span>
+                  <div id="labTokenCount" class="display-serif text-3xl sm:text-4xl mt-0.5">10</div>
+                </div>
+                <div class="theme-card-subtle rounded-2xl p-3.5">
+                  <span class="font-mono text-[10px] theme-text-secondary uppercase">CHARACTER COUNT</span>
+                  <div id="labCharCount" class="display-serif text-3xl sm:text-4xl mt-0.5">48</div>
+                </div>
+                <div class="theme-card-subtle rounded-2xl p-3.5">
+                  <span class="font-mono text-[10px] theme-text-secondary uppercase">ACTIVE SOURCE</span>
+                  <div id="labTempMode" class="font-mono text-xs sm:text-sm font-bold text-[#EA580C] mt-2">PRESET 1</div>
+                </div>
+              </div>
+
+              <!-- Color-Coded Word & Punctuation Pills -->
+              <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[10px] uppercase theme-text-secondary">TOKEN PILLS (CONSISTENT ID NUMBERS)</span>
+                  <button type="button" onclick="copyActiveTokenizerText()" class="font-mono text-[11px] text-[#0891B2] hover:underline">Copy Text</button>
+                </div>
+                <div id="labTokenChips" class="theme-card-subtle rounded-2xl p-4 min-h-[116px] flex flex-wrap content-start gap-2">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Word Guesses + Sample AI Reply (Responds Only to the 5 Quick Presets) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div id="labNextGuessesCard" class="theme-card-subtle rounded-2xl p-4 transition-opacity">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-mono text-[10px] uppercase theme-text-secondary">3 "NEXT WORD" GUESSES</span>
+                  <span id="labTempBehaviorTag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-orange-500/15 text-[#EA580C]">Balanced Odds</span>
+                </div>
+                <div id="labNextTokenBars" class="space-y-2.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <div id="labSampleReplyCard" class="theme-card-subtle rounded-2xl p-4 border-l-4 border-l-[#EA580C] flex flex-col justify-between transition-opacity">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-[10px] uppercase text-[#EA580C] font-semibold">SAMPLE AI REPLY</span>
+                    <span id="labReplyToneLabel" class="font-mono text-[10px] theme-text-secondary">Conversational</span>
+                  </div>
+                  <p id="labSampleReplyText" class="text-xs leading-relaxed">
+                    <!-- Populated by JS -->
+                  </p>
+                </div>
+                <span id="labReplySourceTag" class="font-mono text-[9px] theme-text-secondary mt-3 block">Preset 1 • Adjust dial to test Safe, Balanced, or Wild</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             MODULE 02: PROMPT BUILDER
+             ================================================================== -->
+        <div id="lab-module-1" class="lab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Controls Pane -->
+          <div class="lg:col-span-5 theme-card rounded-3xl p-6 space-y-5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-violet-600 dark:text-violet-400">02 // PROMPT BUILDER</span>
+                <button type="button" onclick="resetPromptArchitect()" class="font-mono text-[11px] theme-text-secondary hover:text-[#EA580C]">Reset ↺</button>
+              </div>
+              <h2 class="display-serif text-3xl mt-1">Prompt Builder</h2>
+              <p class="text-xs theme-text-secondary mt-1 leading-relaxed">
+                Pick a task and check the boxes below to see how adding role framing, step-by-step thinking, and output rules raises your clarity score and transforms the AI's reply.
+              </p>
+            </div>
+
+            <!-- Task Selector -->
+            <div>
+              <label for="promptScenarioSelect" class="block font-mono text-[10px] uppercase theme-text-secondary mb-2">SELECT A TASK</label>
+              <select id="promptScenarioSelect" onchange="updatePromptArchitect()" class="w-full theme-card-subtle rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#EA580C]">
+                <option value="code">Code Fix</option>
+                <option value="design">Design Audit</option>
+                <option value="study">Study Summary</option>
+              </select>
+            </div>
+
+            <!-- 3 Checkboxes (+25% each) -->
+            <div class="space-y-2.5">
+              <label class="block font-mono text-[10px] uppercase theme-text-secondary">PROMPT TECHNIQUES (+25% EACH)</label>
+              
+              <label class="theme-card-subtle rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:border-[#EA580C] transition-colors">
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold">Role Framing <span class="font-mono text-[10px] text-[#EA580C] ml-1">+25%</span></div>
+                  <div class="text-[11px] theme-text-secondary">Assign an expert persona so the AI sets the right tone</div>
+                </div>
+                <input type="checkbox" id="toggleRole" checked onchange="updatePromptArchitect()" class="w-5 h-5 accent-[#EA580C] rounded cursor-pointer" />
+              </label>
+
+              <label class="theme-card-subtle rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:border-[#EA580C] transition-colors">
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold">Step-by-Step Thinking <span class="font-mono text-[10px] text-[#EA580C] ml-1">+25%</span></div>
+                  <div class="text-[11px] theme-text-secondary">Ask the AI to break its reasoning into numbered steps</div>
+                </div>
+                <input type="checkbox" id="toggleCot" checked onchange="updatePromptArchitect()" class="w-5 h-5 accent-[#EA580C] rounded cursor-pointer" />
+              </label>
+
+              <label class="theme-card-subtle rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:border-[#EA580C] transition-colors">
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold">Output Rules <span class="font-mono text-[10px] text-[#EA580C] ml-1">+25%</span></div>
+                  <div class="text-[11px] theme-text-secondary">Require clean bullet points and concise formatting</div>
+                </div>
+                <input type="checkbox" id="toggleFormat" onchange="updatePromptArchitect()" class="w-5 h-5 accent-[#EA580C] rounded cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- Clarity Score Meter (Starts at 25%, +25% per box) -->
+            <div class="theme-card-subtle rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[11px] uppercase font-semibold">CLARITY SCORE</span>
+                <span id="promptScoreValue" class="font-mono text-base font-bold text-[#EA580C]">75%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-zinc-300/40 dark:bg-zinc-700/50 overflow-hidden">
+                <div id="promptScoreBar" class="h-full bg-[#EA580C] rounded-full transition-all duration-300" style="width: 75%"></div>
+              </div>
+              <p id="promptScoreHint" class="font-mono text-[10px] theme-text-secondary mt-2">Base request (25%) + 2 techniques active (75%)</p>
+            </div>
+          </div>
+
+          <!-- Comparison Output Pane -->
+          <div class="lg:col-span-7 theme-card rounded-3xl p-6 space-y-5">
+            <!-- Live Assembled Prompt Box -->
+            <div class="theme-card-subtle rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-[10px] uppercase text-[#EA580C] font-semibold">ASSEMBLED PROMPT (UPDATES LIVE)</span>
+                <button type="button" onclick="copyPromptTemplate()" class="bg-[#141413] text-white font-mono text-[10px] px-3.5 py-1.5 rounded-full hover:bg-[#EA580C] transition-colors">
+                  Copy Prompt
+                </button>
+              </div>
+              <div id="assembledPromptLines" class="space-y-2 font-mono text-xs">
+                <!-- Populated dynamically with highlighted lines per checked box -->
+              </div>
+            </div>
+
+            <!-- Side-by-Side Comparison -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="theme-card-subtle rounded-2xl p-4 border-l-4 border-l-zinc-400">
+                <span class="font-mono text-[10px] uppercase theme-text-secondary">BASIC, WEAK REPLY (25%)</span>
+                <p id="vagueOutputText" class="text-xs theme-text-secondary mt-2.5 leading-relaxed">
+                  <!-- Populated by JS -->
+                </p>
+              </div>
+              <div class="theme-card-subtle rounded-2xl p-4 border-l-4 border-l-[#EA580C]">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] uppercase text-[#EA580C] font-semibold">STRUCTURED REPLY</span>
+                  <span id="structuredBadgeTag" class="font-mono text-[9px] px-2 py-0.5 rounded bg-orange-500/15 text-[#EA580C]">2 MODULES ON</span>
+                </div>
+                <div id="structuredOutputText" class="text-xs mt-2.5 leading-relaxed space-y-2.5">
+                  <!-- Dynamically adds/removes expert intro, numbered steps, or bullet rules -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             MODULE 03: IMAGE UNBLURRER (DIFFUSION)
+             ================================================================== -->
+        <div id="lab-module-2" class="lab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Controls Pane -->
+          <div class="lg:col-span-5 theme-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-[#EA580C]">03 // DIFFUSION SANDBOX</span>
+                <button type="button" onclick="resetDiffusion()" class="font-mono text-[11px] theme-text-secondary hover:text-[#EA580C]">Reset ↺</button>
+              </div>
+              <h2 class="display-serif text-3xl">Image Unblurrer (Diffusion)</h2>
+              <p class="text-xs theme-text-secondary leading-relaxed">
+                Choose a scene preset and drag the denoising steps slider from 1 to 50—or hit Auto-Play—to watch heavy colored static and blur gradually clear into a sharp image.
+              </p>
+
+              <!-- 3 Scene Presets -->
+              <div>
+                <label class="block font-mono text-[10px] uppercase theme-text-secondary mb-2">3 SCENE PRESETS</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" data-diff-preset="0" onclick="selectDiffusionPreset(0)" class="diff-preset-btn bg-[#EA580C] text-white px-3 py-2.5 rounded-xl text-xs font-medium text-center transition-all">
+                    Sunset Peaks
+                  </button>
+                  <button type="button" data-diff-preset="1" onclick="selectDiffusionPreset(1)" class="diff-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-2.5 rounded-xl text-xs font-medium text-center transition-all">
+                    Neon Grid
+                  </button>
+                  <button type="button" data-diff-preset="2" onclick="selectDiffusionPreset(2)" class="diff-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-2.5 rounded-xl text-xs font-medium text-center transition-all">
+                    Geometric Shapes
+                  </button>
+                </div>
+              </div>
+
+              <!-- Denoising Steps Slider (1 to 50) -->
+              <div class="pt-2">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="diffusionStepSlider" class="font-mono text-[11px] uppercase font-semibold">DENOISING STEPS</label>
+                  <span id="diffusionStepLabel" class="font-mono text-xs font-bold text-[#EA580C]">Step 18 / 50</span>
+                </div>
+                <input id="diffusionStepSlider" type="range" min="1" max="50" value="18" oninput="renderDiffusionCanvas()" class="axon-slider" />
+                <div class="flex justify-between font-mono text-[10px] theme-text-secondary mt-1.5">
+                  <span>Step 1 (100% Static)</span>
+                  <span>Step 25 (Clearing)</span>
+                  <span>Step 50 (0% Noise)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Auto-Play & Static Controls -->
+            <div class="flex items-center gap-2.5">
+              <button type="button" id="autoDenoiseBtn" onclick="runAutoDenoise()" class="flex-1 bg-[#141413] hover:bg-[#EA580C] text-white font-medium text-xs py-3.5 rounded-2xl transition-colors flex items-center justify-center gap-2 min-h-[44px]">
+                <span>▶ Auto-Play (Step 1 → 50)</span>
+              </button>
+              <button type="button" onclick="setDiffusionStep(1)" class="theme-card-subtle hover:border-[#EA580C] px-4 py-3.5 rounded-2xl font-mono text-xs min-h-[44px]">
+                Step 1
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Output Pane -->
+          <div class="lg:col-span-7 theme-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="diffusionPromptReadout" class="font-mono text-xs font-medium">Scene: "Sunset Peaks"</span>
+              <span id="diffusionNoisePct" class="font-mono text-[11px] font-semibold px-3 py-1 rounded-full bg-orange-500/15 text-[#EA580C]">Noise: 65%</span>
+            </div>
+
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#111010] border border-white/10">
+              <canvas id="diffusionCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 font-mono text-[11px]">
+              <div class="theme-card-subtle rounded-xl p-3">
+                <span class="theme-text-secondary block text-[10px]">CURRENT STEP</span>
+                <span id="diffusionStepCardVal" class="font-semibold">18 / 50</span>
+              </div>
+              <div class="theme-card-subtle rounded-xl p-3">
+                <span class="theme-text-secondary block text-[10px]">IMAGE CLARITY</span>
+                <span id="diffusionClarityState" class="font-semibold">Clearing Up</span>
+              </div>
+              <div class="theme-card-subtle rounded-xl p-3">
+                <span class="theme-text-secondary block text-[10px]">STATIC LEFT</span>
+                <span id="diffusionNoiseCardVal" class="font-semibold text-[#EA580C]">65%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             MODULE 04: AI VISION & WORD MAP
+             ================================================================== -->
+        <div id="lab-module-3" class="lab-panel hidden space-y-6">
+          <div class="theme-card rounded-3xl p-6">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-6 border-b theme-border">
+              <div class="max-w-2xl">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-[#0891B2]">04 // MACHINE PERCEPTION</span>
+                <h2 class="display-serif text-3xl mt-1">AI Vision & Word Map</h2>
+                <p class="text-xs theme-text-secondary mt-1.5 leading-relaxed">
+                  Switch between Camera Mode to tap detected objects in an illustrated desk scene, and Word Map Mode to connect any two words on a 2D meaning grid and measure their similarity %.
+                </p>
+              </div>
+              <div class="theme-card-subtle rounded-full p-1 inline-flex items-center gap-1 self-start flex-shrink-0">
+                <button type="button" id="percModeVisionBtn" onclick="switchPerceptionMode('vision')" class="px-4 py-2 rounded-full text-xs font-medium bg-[#EA580C] text-white transition-all">
+                  Camera Mode
+                </button>
+                <button type="button" id="percModeVectorBtn" onclick="switchPerceptionMode('vector')" class="px-4 py-2 rounded-full text-xs font-medium theme-text-secondary hover:text-orange-500 transition-all">
+                  Word Map Mode
+                </button>
+              </div>
+            </div>
+
+            <!-- SUB-MODE A: CAMERA MODE (4 CLICKABLE OBJECTS IN DASHED BOXES) -->
+            <div id="perception-vision-pane" class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+              <div class="lg:col-span-7">
+                <div class="relative w-full aspect-[16/10] rounded-2xl bg-[#0F294A] overflow-hidden border border-white/15 select-none">
+                  <svg viewBox="0 0 640 400" class="w-full h-full">
+                    <defs>
+                      <pattern id="cvGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#38BDF8" stroke-opacity="0.12" stroke-width="1"/>
+                      </pattern>
+                    </defs>
+                    <rect width="640" height="400" fill="url(#cvGrid)" />
+                    <!-- Studio Desk Surface -->
+                    <rect x="30" y="280" width="580" height="90" rx="14" fill="#1E293B" stroke="#38BDF8" stroke-opacity="0.28"/>
+                    <line x1="30" y1="296" x2="610" y2="296" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="2"/>
+
+                    <!-- Object 1: Potted Plant (Left) -->
+                    <polygon points="68,235 112,235 104,280 76,280" fill="#EA580C"/>
+                    <ellipse cx="90" cy="235" rx="22" ry="5" fill="#C2410C"/>
+                    <path d="M90 232 C68 205, 62 180, 82 172 C92 192, 92 212, 90 232 Z" fill="#34D399"/>
+                    <path d="M90 232 C112 200, 122 178, 102 168 C90 188, 90 212, 90 232 Z" fill="#10B981"/>
+                    <path d="M90 228 C82 195, 88 160, 94 152 C100 175, 96 205, 90 228 Z" fill="#6EE7B7"/>
+
+                    <!-- Object 2: Laptop (Center-Left) -->
+                    <rect x="165" y="138" width="210" height="128" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                    <rect x="177" y="150" width="186" height="104" rx="4" fill="#1D4ED8"/>
+                    <circle cx="270" cy="202" r="22" fill="none" stroke="#93C5FD" stroke-width="2"/>
+                    <polygon points="150,266 390,266 404,280 136,280" fill="#475569"/>
+
+                    <!-- Object 3: Coffee Mug (Center-Right) -->
+                    <rect x="425" y="212" width="54" height="68" rx="8" fill="#F59E0B"/>
+                    <path d="M479 226 H492 A10 10 0 0 1 492 262 H479" fill="none" stroke="#F59E0B" stroke-width="6"/>
+                    <path d="M442 198 Q438 186 444 176 M458 198 Q454 186 460 176" fill="none" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+
+                    <!-- Object 4: Notebook & Pen (Far Right) -->
+                    <rect x="515" y="232" width="76" height="48" rx="6" fill="#38BDF8"/>
+                    <rect x="522" y="238" width="62" height="36" rx="3" fill="#F8FAFC"/>
+                    <line x1="530" y1="248" x2="574" y2="248" stroke="#94A3B8" stroke-width="2"/>
+                    <line x1="530" y1="258" x2="566" y2="258" stroke="#94A3B8" stroke-width="2"/>
+                  </svg>
+
+                  <!-- Dashed Bounding Box 1: Laptop -->
+                  <button
+                    type="button"
+                    onclick="inspectVisionObject(0)"
+                    data-bbox="0"
+                    class="cv-bbox-btn cv-pulse-cue group absolute top-[32%] left-[21%] w-[43%] h-[40%] border-2 border-dashed border-[#C8E134] bg-[#C8E134]/10 hover:bg-[#C8E134]/25 rounded-xl transition-all text-left p-1.5 focus:outline-none">
+                    <span class="cv-badge inline-block bg-[#C8E134] text-[#111010] font-mono text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md transition-transform">
+                      Laptop • 97%
+                    </span>
+                  </button>
+
+                  <!-- Dashed Bounding Box 2: Coffee Mug -->
+                  <button
+                    type="button"
+                    onclick="inspectVisionObject(1)"
+                    data-bbox="1"
+                    class="cv-bbox-btn cv-pulse-cue group absolute top-[43%] left-[65%] w-[14%] h-[29%] border-2 border-dashed border-[#F59E0B] bg-[#F59E0B]/10 hover:bg-[#F59E0B]/25 rounded-xl transition-all text-left p-1 focus:outline-none">
+                    <span class="cv-badge inline-block bg-[#F59E0B] text-[#111010] font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-md transition-transform">
+                      Mug • 93%
+                    </span>
+                  </button>
+
+                  <!-- Dashed Bounding Box 3: Potted Plant -->
+                  <button
+                    type="button"
+                    onclick="inspectVisionObject(2)"
+                    data-bbox="2"
+                    class="cv-bbox-btn cv-pulse-cue group absolute top-[37%] left-[9%] w-[11%] h-[35%] border-2 border-dashed border-[#34D399] bg-[#34D399]/10 hover:bg-[#34D399]/25 rounded-xl transition-all text-left p-1 focus:outline-none">
+                    <span class="cv-badge inline-block bg-[#34D399] text-[#111010] font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-md transition-transform">
+                      Plant • 91%
+                    </span>
+                  </button>
+
+                  <!-- Dashed Bounding Box 4: Notebook -->
+                  <button
+                    type="button"
+                    onclick="inspectVisionObject(3)"
+                    data-bbox="3"
+                    class="cv-bbox-btn cv-pulse-cue group absolute top-[55%] left-[79.5%] w-[14%] h-[17%] border-2 border-dashed border-[#38BDF8] bg-[#38BDF8]/10 hover:bg-[#38BDF8]/25 rounded-xl transition-all text-left p-1 focus:outline-none">
+                    <span class="cv-badge inline-block bg-[#38BDF8] text-[#111010] font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-md transition-transform">
+                      Notes • 88%
+                    </span>
+                  </button>
+                </div>
+                <p class="font-mono text-[10px] theme-text-secondary mt-2">
+                  CLICK ANY DASHED BOX IN THE SCENE TO HIGHLIGHT IT AND INSPECT ITS COORDINATES
+                </p>
+              </div>
+
+              <!-- Object Telemetry Inspector -->
+              <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                <div id="visionInspectorCard" class="theme-card-subtle rounded-2xl p-5 space-y-4">
+                  <!-- Populated by JS -->
+                </div>
+
+                <div class="theme-card-subtle rounded-2xl p-4">
+                  <div class="flex justify-between font-mono text-[11px] mb-2">
+                    <span>CONFIDENCE FILTER THRESHOLD</span>
+                    <span id="visionThreshVal" class="text-[#EA580C] font-bold">80%</span>
+                  </div>
+                  <input id="visionThreshSlider" type="range" min="50" max="95" value="80" oninput="filterVisionBoxes()" class="axon-slider" />
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-MODE B: WORD MAP MODE (CLICKABLE 2D GRID + DISTANCE SIMILARITY) -->
+            <div id="perception-vector-pane" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+              <div class="lg:col-span-7">
+                <div class="relative w-full aspect-[16/10] rounded-2xl bg-[#141413] border border-white/10 p-3">
+                  <canvas id="vectorSpaceCanvas" onclick="handleVectorCanvasClick(event)" class="w-full h-full block cursor-pointer"></canvas>
+                </div>
+                <p class="font-mono text-[10px] theme-text-secondary mt-2">
+                  CLICK ANY TWO WORD DOTS DIRECTLY ON THE 2D GRID (OR PICK PILLS ON THE RIGHT)
+                </p>
+              </div>
+
+              <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <span class="font-mono text-[10px] uppercase theme-text-secondary">8 PLOTTED WORDS (GROUPED BY MEANING)</span>
+                  <div id="vectorWordChips" class="flex flex-wrap gap-2">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <div class="theme-card-subtle rounded-2xl p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span id="vectorComparedPair" class="font-mono text-xs font-semibold text-[#0891B2]">Laptop ↔ Code</span>
+                    <span id="vectorCosineScore" class="font-mono text-xl font-bold text-[#EA580C]">89%</span>
+                  </div>
+                  <div class="font-mono text-[11px] theme-text-secondary flex justify-between pt-1 border-t theme-border">
+                    <span>GRID DISTANCE:</span>
+                    <span id="vectorGridDistance">0.14 units</span>
+                  </div>
+                  <p id="vectorExplanation" class="text-xs theme-text-secondary leading-relaxed">
+                    "Laptop" and "Code" sit close together on the grid because the AI groups related technology ideas near each other.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             MODULE 05: PHONE CHIP VS. CLOUD (CLOUD VS. EDGE NPU)
+             ================================================================== -->
+        <div id="lab-module-4" class="lab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Controls Pane -->
+          <div class="lg:col-span-5 theme-card rounded-3xl p-6 space-y-6">
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-lime-700 dark:text-[#C8E134]">05 // CLOUD VS. EDGE NPU</span>
+              <h2 class="display-serif text-3xl mt-1">Phone Chip vs. Cloud (Cloud vs. Edge NPU)</h2>
+              <p class="text-xs theme-text-secondary mt-1 leading-relaxed">
+                This switch lets you compare running an AI task over the internet on big cloud servers versus running it directly on your phone's built-in AI chip. Flipping between the two reveals the real-world trade-offs in response speed, battery drain, offline access, and personal data privacy.
+              </p>
+            </div>
+
+            <!-- AI Workload Selector -->
+            <div>
+              <label for="edgeTaskSelect" class="block font-mono text-[10px] uppercase theme-text-secondary mb-2">PICK AN AI TASK</label>
+              <select id="edgeTaskSelect" onchange="updateEdgeSimulator()" class="w-full theme-card-subtle rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#EA580C]">
+                <option value="voice">Offline Voice Transcription</option>
+                <option value="camera">Real-Time Camera Translation</option>
+                <option value="vision">Instant Photo Object Removal</option>
+              </select>
+            </div>
+
+            <!-- Compute Location Switch -->
+            <div>
+              <label class="block font-mono text-[10px] uppercase theme-text-secondary mb-2">FLIP SWITCH TO COMPARE</label>
+              <div class="grid grid-cols-2 gap-2 p-1.5 theme-card-subtle rounded-2xl">
+                <button id="btnExecEdge" onclick="setEdgeMode('edge')" class="py-3 px-3 rounded-xl text-xs font-semibold bg-[#EA580C] text-white shadow-sm transition-all">
+                  Phone's AI Chip
+                </button>
+                <button id="btnExecCloud" onclick="setEdgeMode('cloud')" class="py-3 px-3 rounded-xl text-xs font-semibold theme-text-secondary hover:text-orange-500 transition-all">
+                  Cloud Servers
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Airplane Mode Test -->
+            <label class="theme-card-subtle rounded-2xl p-4 flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs sm:text-sm font-semibold">Test Offline (Airplane Mode)</div>
+                <div class="text-[11px] theme-text-secondary">Simulate having zero Wi-Fi or mobile internet</div>
+              </div>
+              <input type="checkbox" id="edgeOfflineToggle" onchange="updateEdgeSimulator()" class="w-5 h-5 accent-[#EA580C] cursor-pointer" />
+            </label>
+          </div>
+
+          <!-- Telemetry Readout Pane -->
+          <div class="lg:col-span-7 theme-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+            <!-- Signal Path Visualizer -->
+            <div class="theme-card-subtle rounded-2xl p-5">
+              <span class="font-mono text-[10px] uppercase theme-text-secondary block mb-4">WHERE THE AI TASK RUNS</span>
+              <div class="flex items-center justify-between gap-2 text-center">
+                <div class="px-3.5 py-2.5 rounded-xl bg-[#141413] text-white font-mono text-xs">
+                  Your Phone
+                </div>
+                <div class="flex-1 flex flex-col items-center">
+                  <span id="edgePathStatus" class="font-mono text-[10px] text-[#0891B2] mb-1">STAYS ON DEVICE</span>
+                  <div class="w-full h-1 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C8E134]"></div>
+                </div>
+                <div id="edgeTargetNode" class="px-3.5 py-2.5 rounded-xl bg-[#C8E134] text-[#111010] font-mono text-xs font-bold">
+                  Phone AI Chip
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Trade-Offs Grid -->
+            <div class="grid grid-cols-2 gap-3.5">
+              <div class="theme-card-subtle rounded-2xl p-4">
+                <span class="font-mono text-[10px] uppercase theme-text-secondary">RESPONSE SPEED</span>
+                <div id="edgeLatencyVal" class="display-serif text-4xl mt-1">12 ms</div>
+                <span id="edgeLatencyNote" class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">Instant on-device reply</span>
+              </div>
+
+              <div class="theme-card-subtle rounded-2xl p-4">
+                <span class="font-mono text-[10px] uppercase theme-text-secondary">BATTERY DRAIN</span>
+                <div id="edgeBatteryVal" class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-2">LOW DRAIN</div>
+                <span id="edgeBatteryNote" class="font-mono text-[10px] theme-text-secondary">Efficient built-in AI chip</span>
+              </div>
+
+              <div class="theme-card-subtle rounded-2xl p-4">
+                <span class="font-mono text-[10px] uppercase theme-text-secondary">OFFLINE ACCESS</span>
+                <div id="edgeNetworkVal" class="font-mono text-sm font-bold text-[#0891B2] mt-2">AVAILABLE OFFLINE</div>
+                <span id="edgeNetworkNote" class="font-mono text-[10px] theme-text-secondary">Works with zero internet</span>
+              </div>
+
+              <div class="theme-card-subtle rounded-2xl p-4">
+                <span class="font-mono text-[10px] uppercase theme-text-secondary">PERSONAL DATA PRIVACY</span>
+                <div id="edgePrivacyVal" class="display-serif text-4xl mt-1">100%</div>
+                <span id="edgePrivacyNote" class="font-mono text-[10px] theme-text-secondary">Data never leaves your phone</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 03: HOW AI WORKS (ARCHITECTURE & HARDWARE MADE SIMPLE)
+         ====================================================================== -->
+    <section id="view-architecture" class="page-view py-8 sm:py-12 px-4 sm:px-6 lg:px-10">
+      <div class="max-w-7xl mx-auto space-y-12">
+        
+        <!-- Section Header -->
+        <div class="max-w-3xl">
+          <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#EA580C] mb-2">
+            PLAIN-ENGLISH GUIDE
+          </p>
+          <h1 class="display-serif text-4xl sm:text-6xl font-normal mb-3">
+            How AI & Chips Work
+          </h1>
+          <p class="text-sm sm:text-base theme-text-secondary leading-relaxed">
+            A quick, no-jargon breakdown of the three main types of AI you use every day—and the three computer chips inside your phone or laptop that power them.
+          </p>
+        </div>
+
+        <!-- Part A: 3 Main Types of AI -->
+        <div class="space-y-4">
+          <h2 class="font-mono text-xs uppercase tracking-widest theme-text-secondary">01 // THE 3 MAIN TYPES OF AI</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            
+            <!-- LLM Card -->
+            <article class="theme-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-3">
+                <span class="inline-block font-mono text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">TEXT & CHAT AI</span>
+                <h3 class="display-serif text-3xl">Language Models (LLMs)</h3>
+                <p class="text-xs theme-text-secondary leading-relaxed">
+                  Trained on billions of sentences, these models read your prompt and predict the best next word one piece at a time—just like an ultra-smart autocomplete.
+                </p>
+              </div>
+              <div class="space-y-2 pt-4 border-t theme-border text-xs">
+                <div><strong class="font-mono text-[11px]">BEST AT:</strong> Writing emails, summarizing notes, translating, coding.</div>
+                <div><strong class="font-mono text-[11px] text-[#EA580C]">WATCH OUT:</strong> Can occasionally make up fake facts.</div>
+              </div>
+            </article>
+
+            <!-- Diffusion Card -->
+            <article class="theme-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-3">
+                <span class="inline-block font-mono text-[10px] px-2.5 py-1 rounded-full bg-orange-500/15 text-[#EA580C]">IMAGE & ART AI</span>
+                <h3 class="display-serif text-3xl">Diffusion Models</h3>
+                <p class="text-xs theme-text-secondary leading-relaxed">
+                  Starts with a screen full of random static dots and slowly cleans up the blur across dozens of steps until a picture matching your words appears.
+                </p>
+              </div>
+              <div class="space-y-2 pt-4 border-t theme-border text-xs">
+                <div><strong class="font-mono text-[11px]">BEST AT:</strong> Creating illustrations, concept art, and photo edits.</div>
+                <div><strong class="font-mono text-[11px] text-[#EA580C]">WATCH OUT:</strong> Needs heavy graphics power to run fast.</div>
+              </div>
+            </article>
+
+            <!-- Multimodal Card -->
+            <article class="theme-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-3">
+                <span class="inline-block font-mono text-[10px] px-2.5 py-1 rounded-full bg-sky-500/15 text-[#0891B2]">ALL-IN-ONE AI</span>
+                <h3 class="display-serif text-3xl">Multimodal AI</h3>
+                <p class="text-xs theme-text-secondary leading-relaxed">
+                  Combines text, images, voice, and video in one system—so you can snap a photo of a math problem or menu and ask questions about it right away.
+                </p>
+              </div>
+              <div class="space-y-2 pt-4 border-t theme-border text-xs">
+                <div><strong class="font-mono text-[11px]">BEST AT:</strong> Live camera help, voice assistants, reading charts.</div>
+                <div><strong class="font-mono text-[11px] text-[#EA580C]">WATCH OUT:</strong> Uses more battery and memory than text-only AI.</div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Part B: Hardware Compute Comparison (CPU vs GPU vs NPU) -->
+        <div class="space-y-4">
+          <h2 class="font-mono text-xs uppercase tracking-widest theme-text-secondary">02 // THE 3 CHIPS INSIDE YOUR DEVICE (CPU VS. GPU VS. NPU)</h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- CPU -->
+            <div class="theme-card rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800">CPU</span>
+                <span class="font-mono text-[10px] theme-text-secondary">THE MANAGER</span>
+              </div>
+              <h3 class="display-serif text-3xl">Central Processing Unit</h3>
+              <p class="text-xs theme-text-secondary leading-relaxed">
+                The main brain of your laptop or phone. It handles everyday tasks one step at a time—like opening apps, browsing tabs, and running your operating system.
+              </p>
+              <div class="theme-card-subtle rounded-2xl p-3.5 font-mono text-[11px] space-y-1.5">
+                <div class="flex justify-between"><span>Speed Style:</span><span class="font-semibold">Fast at single tasks</span></div>
+                <div class="flex justify-between"><span>AI Job:</span><span class="font-semibold">Prepares text & files</span></div>
+              </div>
+            </div>
+
+            <!-- GPU -->
+            <div class="theme-card rounded-3xl p-6 space-y-4 border-2 border-[#EA580C]/40">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-[#EA580C] text-white">GPU</span>
+                <span class="font-mono text-[10px] text-[#EA580C]">THE HEAVY LIFTER</span>
+              </div>
+              <h3 class="display-serif text-3xl">Graphics Processing Unit</h3>
+              <p class="text-xs theme-text-secondary leading-relaxed">
+                Originally built for 3D video games, GPUs have thousands of mini-cores that do millions of math calculations at the exact same time—ideal for giant AI models.
+              </p>
+              <div class="theme-card-subtle rounded-2xl p-3.5 font-mono text-[11px] space-y-1.5">
+                <div class="flex justify-between"><span>Speed Style:</span><span class="font-semibold">Thousands of tasks at once</span></div>
+                <div class="flex justify-between"><span>AI Job:</span><span class="font-semibold">Trains & runs huge AI</span></div>
+              </div>
+            </div>
+
+            <!-- NPU -->
+            <div class="theme-card rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-[#C8E134] text-[#111010]">NPU</span>
+                <span class="font-mono text-[10px] text-lime-700 dark:text-[#C8E134]">THE AI SPECIALIST</span>
+              </div>
+              <h3 class="display-serif text-3xl">Neural Processing Unit</h3>
+              <p class="text-xs theme-text-secondary leading-relaxed">
+                A dedicated, battery-saving AI chip built into modern smartphones and laptops so smart features (like face unlock and live captions) work fast without draining power.
+              </p>
+              <div class="theme-card-subtle rounded-2xl p-3.5 font-mono text-[11px] space-y-1.5">
+                <div class="flex justify-between"><span>Speed Style:</span><span class="font-semibold">Fast & low battery</span></div>
+                <div class="flex justify-between"><span>AI Job:</span><span class="font-semibold">Offline phone AI</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 04: DICTIONARY & SAFETY TIPS
+         ====================================================================== -->
+    <section id="view-guide" class="page-view py-8 sm:py-12 px-4 sm:px-6 lg:px-10">
+      <div class="max-w-7xl mx-auto space-y-10">
+        
+        <!-- Header & Search Controls -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#EA580C] mb-2">
+              SIMPLE A–Z TERMS & ONLINE SAFETY
+            </p>
+            <h1 class="display-serif text-4xl sm:text-6xl font-normal">
+              AI Dictionary & Safety
+            </h1>
+          </div>
+
+          <!-- Search Input -->
+          <div class="w-full lg:w-96">
+            <div class="theme-card rounded-full px-4 py-2.5 flex items-center gap-2.5 focus-within:ring-2 focus-within:ring-[#EA580C]">
+              <svg class="w-4 h-4 theme-text-secondary flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input
+                id="glossarySearchInput"
+                type="text"
+                oninput="renderGlossary()"
+                placeholder="Search any AI word (e.g., Tokens, NPU)..."
+                class="bg-transparent text-xs sm:text-sm w-full focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button data-guide-cat="All" onclick="setGlossaryCategory('All')" class="guide-cat-btn px-4 py-2 rounded-full text-xs font-medium bg-[#EA580C] text-white whitespace-nowrap">
+            All Words
+          </button>
+          <button data-guide-cat="Language" onclick="setGlossaryCategory('Language')" class="guide-cat-btn theme-card px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap hover:border-[#EA580C]">
+            Language
+          </button>
+          <button data-guide-cat="Vision" onclick="setGlossaryCategory('Vision')" class="guide-cat-btn theme-card px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap hover:border-[#EA580C]">
+            Vision
+          </button>
+          <button data-guide-cat="Hardware" onclick="setGlossaryCategory('Hardware')" class="guide-cat-btn theme-card px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap hover:border-[#EA580C]">
+            Hardware
+          </button>
+          <button data-guide-cat="Ethics" onclick="setGlossaryCategory('Ethics')" class="guide-cat-btn theme-card px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap hover:border-[#EA580C]">
+            Ethics & Safety
+          </button>
+          <button data-guide-cat="Bookmarked" onclick="setGlossaryCategory('Bookmarked')" class="guide-cat-btn theme-card px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap hover:border-[#EA580C]">
+            ★ Saved (<span id="bookmarkCountBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- Glossary Cards Grid -->
+        <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- 4 Golden Rules for Using AI Safely -->
+        <div class="bg-[#141413] text-white rounded-3xl p-6 sm:p-10 space-y-6">
+          <div class="max-w-2xl">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#C8E134]">4 GOLDEN RULES FOR USING AI SAFELY</span>
+            <h2 class="display-serif text-3xl sm:text-5xl mt-1">Smart Habits for Everyday AI Users</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+              <span class="font-mono text-xs text-orange-400">01 // DOUBLE-CHECK</span>
+              <h3 class="font-semibold text-sm">Verify Important Facts</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">AI guesses words based on patterns—it can sound confident even when wrong. Always check school or medical facts on trusted sites.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+              <span class="font-mono text-xs text-sky-400">02 // SPOT FAKES</span>
+              <h3 class="font-semibold text-sm">Check Image Sources</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">Look closely at hands, backgrounds, and C2PA labels before sharing viral photos or videos online.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+              <span class="font-mono text-xs text-emerald-400">03 // STAY PRIVATE</span>
+              <h3 class="font-semibold text-sm">Protect Personal Info</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">Never type passwords, home addresses, or private ID numbers into public AI chatbots.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+              <span class="font-mono text-xs text-[#C8E134]">04 // HUMAN FIRST</span>
+              <h3 class="font-semibold text-sm">Use AI as a Helper</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">Let AI brainstorm ideas or explain tough topics, while keeping your own voice and critical thinking in charge.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 05: ABOUT AXON (SITE STORY & CREATOR PROFILE)
+         ====================================================================== -->
+    <section id="view-about" class="page-view py-8 sm:py-12 px-4 sm:px-6 lg:px-10">
+      <div class="max-w-6xl mx-auto space-y-12">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          
+          <!-- Left: Origin Story & Educational Scope -->
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <p class="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#EA580C] mb-2">
+                PROJECT BACKGROUND
+              </p>
+              <h1 class="display-serif text-4xl sm:text-6xl font-normal mb-4">
+                The Story Behind AXON
+              </h1>
+            </div>
+
+            <div class="space-y-6 text-sm sm:text-base theme-text-secondary leading-relaxed">
+              <div class="space-y-2">
+                <h2 class="font-sans font-semibold text-base sm:text-lg text-[var(--text-primary)]">
+                  Where the Name Comes From
+                </h2>
+                <p>
+                  In the human brain, an axon is the microscopic pathway that carries electrical signals from one brain cell to another. Every time you recognize a friend's face, understand a joke, or form a thought, millions of signals are racing across these pathways in a fraction of a second.
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <h2 class="font-sans font-semibold text-base sm:text-lg text-[var(--text-primary)]">
+                  Opening the "Black Box" of AI
+                </h2>
+                <p>
+                  To most people, Artificial Intelligence feels like a locked black box—you type a question or a request, and an answer or image magically appears on your screen, with no clue what happened in between. We named this platform AXON because it illuminates that hidden journey step by step: from the moment your words are broken down into numbers, to how the AI weighs creativity, clears blurry static into pictures, recognizes objects on a camera, and runs on the physical chips inside your phone.
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <h2 class="font-sans font-semibold text-base sm:text-lg text-[var(--text-primary)]">
+                  Learning by Testing, Not Just Reading
+                </h2>
+                <p>
+                  Most resources about AI are either full of intimidating academic jargon or oversimplified buzzwords that don't explain how things actually work. AXON bridges that gap by turning complex Computer Science concepts into a hands-on playground. Instead of passive walls of text, students, teachers, and everyday curious minds get five interactive tools right inside their browser—no accounts, installations, or coding required—where you can drag sliders, flip switches, and see how AI thinks in real time.
+                </p>
+              </div>
+            </div>
+
+            <!-- Educational Note Box -->
+            <div class="theme-card rounded-3xl p-6 space-y-4">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-[#0891B2] font-semibold">HOW THESE SIMULATORS WORK</span>
+              <p class="text-xs theme-text-secondary leading-relaxed">
+                AXON is an interactive learning project created for Web & Mobile UI/UX Design. All five tools in the AXON Lab run directly in your browser using JavaScript and HTML5 Canvas so you can test AI concepts anytime—fast, free, and without needing an account.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Developer & Designer Profile Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-[#141413] text-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-white/10 space-y-6">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400">DEVELOPER & DESIGNER</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#C8E134]"></span>
+              </div>
+
+              <div>
+                <h2 class="display-serif text-4xl text-white">Curiosity is the stack.</h2>
+
+                <!-- Developer & Designer Photo + Bio Row -->
+                <div style="display: flex; align-items: flex-start; gap: 16px; margin: 16px 0; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);">
+                  <img
+                    src="aizen.jpg"
+                    alt="Aizen Claire Cruz — Developer & Designer of AXON"
+                    onerror="this.onerror=null;this.src='https://placehold.co/105x140/1F1E1C/EA580C?text=ACC';"
+                    style="width: 105px; height: 140px; flex-shrink: 0; border-radius: 14px; object-fit: cover; object-position: 50% 58%; border: 1.5px solid #ea580c;"
+                  />
+                  <div>
+                    <h3 style="font-size: 17px; font-weight: 600; color: #FFFFFF; line-height: 1.3; margin: 0;">
+                      Aizen Claire Cruz
+                    </h3>
+                    <p class="font-mono" style="font-size: 11px; color: rgba(255, 255, 255, 0.65); margin: 4px 0 10px; line-height: 1.4;">
+                      BSIT — Mobile & Web Development • Trimex Colleges
+                    </p>
+                    <p style="font-size: 13px; color: #D4D4D8; line-height: 1.55; margin: 0;">
+                      I conceptualized, designed, and built AXON from scratch to turn intimidating artificial intelligence concepts into visual, hands-on tools that students and everyday users can easily test on both desktop and mobile.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Responsibilities -->
+              <div class="space-y-2">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-zinc-400">WHAT WAS BUILT</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs">Responsive UI/UX</span>
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs">5 Interactive Demos</span>
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs">Dark & Light Mode</span>
+                </div>
+              </div>
+
+              <!-- Tech Stack -->
+              <div class="pt-5 border-t border-white/10 flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase text-zinc-400">BUILT WITH</span>
+                <div class="flex gap-2 font-mono text-[11px]">
+                  <span class="px-2.5 py-1 rounded border border-white/15">HTML5</span>
+                  <span class="px-2.5 py-1 rounded border border-white/15">CSS3</span>
+                  <span class="px-2.5 py-1 rounded border border-white/15">JavaScript</span>
+                </div>
+              </div>
+
+              <button onclick="navigateTo('lab')" class="w-full bg-[#EA580C] hover:bg-[#D94E07] text-white font-medium text-xs py-3.5 rounded-2xl transition-colors">
+                Explore the 5 Tools ↗
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       GLOBAL EDITORIAL FOOTER
+       ======================================================================== -->
+  <footer class="border-t theme-border py-10 sm:py-14 px-4 sm:px-6 lg:px-10 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
+      <div>
+        <button onclick="navigateTo('home')" class="font-sans font-extrabold text-3xl sm:text-4xl tracking-tight">
+          AXON
+        </button>
+        <p class="font-mono text-[11px] theme-text-secondary mt-1">
+          Interactive AI Learning Studio
+        </p>
+      </div>
+
+      <div class="flex flex-col md:items-end gap-4">
+        <div class="flex flex-wrap items-center gap-5 text-xs font-medium theme-text-secondary">
+          <button onclick="navigateTo('home')" class="hover:text-[#EA580C] transition-colors">Home</button>
+          <button onclick="navigateTo('lab')" class="hover:text-[#EA580C] transition-colors">AXON Lab</button>
+          <button onclick="navigateTo('architecture')" class="hover:text-[#EA580C] transition-colors">How AI Works</button>
+          <button onclick="navigateTo('guide')" class="hover:text-[#EA580C] transition-colors">Dictionary</button>
+          <button onclick="navigateTo('about')" class="hover:text-[#EA580C] transition-colors">About</button>
+        </div>
+        <p class="font-mono text-[10px] theme-text-secondary">
+          © 2026 AXON STUDIO • WEB & MOBILE UI/UX DESIGN
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT: NAVIGATION, THEME, HOME STACK, AND 5 SIMPLE INTERACTIVE TOOLS
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. GLOBAL STATE
+       ------------------------------------------------------------------------ */
+    const appState = {
+      currentPage: 'home',
+      isDark: false,
+      activeHomeStackTab: 0,
+      activeLabModule: 0,
+      showcaseFocusIndex: 0,
+      tokenizerMode: 'preset',
+      activeTokenizerPreset: 0,
+      diffusionPresetIndex: 0,
+      autoDenoiseTimer: null,
+      perceptionMode: 'vision',
+      selectedVisionObj: 0,
+      selectedVectorWords: ['Laptop', 'Code'],
+      edgeExecutionMode: 'edge',
+      glossaryCategory: 'All',
+      bookmarkedTerms: new Set(['Tokens', 'NPU (Phone AI Chip)'])
+    };
+
+    /* ------------------------------------------------------------------------
+       2. NAVIGATION, THEME SWITCHER, MOBILE DRAWER & CLIPBOARD/TOAST HELPERS
+       ------------------------------------------------------------------------ */
+    function navigateTo(pageId) {
+      appState.currentPage = pageId;
+
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.remove('active');
+      });
+      const targetView = document.getElementById(`view-${pageId}`);
+      if (targetView) {
+        targetView.classList.add('active');
+      }
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.className = 'nav-link px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-white/15 text-white';
+        } else {
+          btn.className = 'nav-link px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-all';
+        }
+      });
+
+      document.querySelectorAll('.nav-link-mobile').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.className = 'nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium bg-white/15 text-white flex items-center justify-between';
+        } else {
+          btn.className = 'nav-link-mobile text-left px-4 py-3 rounded-2xl text-sm font-medium text-zinc-300 hover:bg-white/10 flex items-center justify-between';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (pageId === 'lab') {
+        setTimeout(() => {
+          renderDiffusionCanvas();
+          renderVectorCanvas();
+        }, 50);
+      }
+    }
+
+    function applyTheme(isDark) {
+      appState.isDark = isDark;
+      const htmlEl = document.documentElement;
+      const labelEl = document.getElementById('themeLabel');
+      const iconEl = document.getElementById('themeIcon');
+
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        if (labelEl) labelEl.textContent = 'Light Mode';
+        if (iconEl) {
+          iconEl.innerHTML = '<svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+        }
+      } else {
+        htmlEl.classList.remove('dark');
+        if (labelEl) labelEl.textContent = 'Dark Mode';
+        if (iconEl) {
+          iconEl.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        }
+      }
+
+      try {
+        localStorage.setItem('axon_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+
+      if (appState.currentPage === 'lab') {
+        renderDiffusionCanvas();
+        renderVectorCanvas();
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(!appState.isDark);
+      showToast(appState.isDark ? 'Dark mode enabled' : 'Light mode enabled');
+    }
+
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById('mobileDrawer');
+      if (!drawer) return;
+      if (typeof forceState === 'boolean') {
+        drawer.classList.toggle('hidden', !forceState);
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('translate-y-20', 'opacity-0');
+      banner.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('translate-y-20', 'opacity-0');
+        banner.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg || 'Copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy text');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       3. HOME PAGE INTERACTIVE PREVIEW STACK & SHOWCASE HELPERS
+       ------------------------------------------------------------------------ */
+    const homeStackPreviews = [
+      {
+        tag: '01 // TOKENIZATION',
+        badge: 'WORD SPLITTER',
+        title: 'Language, taken apart.',
+        subtitle: 'Every word has a weight. Every token, a possibility.',
+        body: `
+          <div class="theme-card-subtle rounded-2xl p-3.5 text-xs font-mono mb-3">
+            "AI reads words as numbered pieces!"
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-mono text-[11px]">AI <span class="opacity-60">#214</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-700 dark:text-violet-300 font-mono text-[11px]">reads <span class="opacity-60">#518</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-700 dark:text-orange-300 font-mono text-[11px]">words <span class="opacity-60">#742</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[11px]">pieces <span class="opacity-60">#309</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[11px]">! <span class="opacity-60">#101</span></span>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] theme-text-secondary pt-2 border-t theme-border">
+            <span>CREATIVITY DIAL: 0.7 BALANCED</span>
+            <button onclick="openLabModule(0)" class="text-[#EA580C] font-semibold hover:underline">Open Word Splitter →</button>
+          </div>
+        `
+      },
+      {
+        tag: '02 // PROMPTING',
+        badge: '100% CLARITY',
+        title: 'Structure shapes intelligence.',
+        subtitle: 'Clear roles and rules turn vague guesses into sharp answers.',
+        body: `
+          <div class="space-y-2 mb-3 font-mono text-[11px]">
+            <div class="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/25">+ Role Framing: Senior UI/UX Auditor</div>
+            <div class="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/25">+ Step-by-Step Thinking: Check contrast & spacing</div>
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">+ Output Rules: Return 3 concise bullet fixes</div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] theme-text-secondary pt-2 border-t theme-border">
+            <span>CLARITY SCORE: 100%</span>
+            <button onclick="openLabModule(1)" class="text-[#EA580C] font-semibold hover:underline">Open Prompt Builder →</button>
+          </div>
+        `
+      },
+      {
+        tag: '03 // DIFFUSION',
+        badge: 'STEP 50 / 50',
+        title: 'From static to sharp picture.',
+        subtitle: 'Image models clean random noise across dozens of steps.',
+        body: `
+          <div class="grid grid-cols-3 gap-2.5 mb-3 text-center font-mono text-[10px]">
+            <div class="p-3 rounded-xl bg-zinc-800 text-zinc-300">
+              <div class="h-10 rounded-lg mb-1.5" style="background: repeating-conic-gradient(#52525B 0% 25%, #EA580C 0% 50%) 50% / 8px 8px;"></div>
+              Step 1: 100% Static
+            </div>
+            <div class="p-3 rounded-xl bg-orange-950/70 text-orange-200">
+              <div class="h-10 rounded-lg mb-1.5 bg-gradient-to-tr from-orange-600 via-amber-400 to-indigo-700 blur-[2px]"></div>
+              Step 25: Clearing
+            </div>
+            <div class="p-3 rounded-xl bg-orange-500/15 text-[#EA580C] border border-[#EA580C]/30">
+              <div class="h-10 rounded-lg mb-1.5 bg-gradient-to-tr from-orange-600 via-amber-300 to-indigo-800"></div>
+              Step 50: Sharp
+            </div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] theme-text-secondary pt-2 border-t theme-border">
+            <span>NOISE REMOVED: 100%</span>
+            <button onclick="openLabModule(2)" class="text-[#EA580C] font-semibold hover:underline">Open Image Unblurrer →</button>
+          </div>
+        `
+      },
+      {
+        tag: '04 // PERCEPTION',
+        badge: '97% CONFIDENCE',
+        title: 'How machines see & map meaning.',
+        subtitle: 'Bounding boxes spot objects; 2D grids group related ideas.',
+        body: `
+          <div class="grid grid-cols-2 gap-2.5 mb-3 text-xs">
+            <div class="theme-card-subtle rounded-xl p-3">
+              <span class="font-mono text-[10px] text-[#0891B2] block">CAMERA MODE</span>
+              <strong class="block mt-0.5">Laptop • 97%</strong>
+              <span class="text-[11px] theme-text-secondary">Coords: (165, 138)</span>
+            </div>
+            <div class="theme-card-subtle rounded-xl p-3">
+              <span class="font-mono text-[10px] text-[#EA580C] block">WORD MAP MODE</span>
+              <strong class="block mt-0.5">Laptop ↔ Code</strong>
+              <span class="text-[11px] theme-text-secondary">89% meaning match</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] theme-text-secondary pt-2 border-t theme-border">
+            <span>2 INTERACTIVE MODES</span>
+            <button onclick="openLabModule(3)" class="text-[#EA580C] font-semibold hover:underline">Open AI Vision & Map →</button>
+          </div>
+        `
+      },
+      {
+        tag: '05 // EDGE NPU',
+        badge: '12 MS ON-DEVICE',
+        title: 'Phone AI chip vs. Cloud servers.',
+        subtitle: 'Compare speed, battery drain, offline access, and privacy.',
+        body: `
+          <div class="grid grid-cols-2 gap-2.5 mb-3 text-xs">
+            <div class="p-3 rounded-xl bg-[#C8E134]/20 border border-[#C8E134]/50">
+              <span class="font-mono text-[10px] font-bold block">PHONE AI CHIP</span>
+              <span class="block mt-1 font-semibold">12 ms • 100% Private</span>
+              <span class="text-[11px] theme-text-secondary">Works offline</span>
+            </div>
+            <div class="theme-card-subtle rounded-xl p-3">
+              <span class="font-mono text-[10px] theme-text-secondary block">CLOUD SERVERS</span>
+              <span class="block mt-1 font-semibold">420 ms • Needs Wi-Fi</span>
+              <span class="text-[11px] theme-text-secondary">Sent to data center</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] theme-text-secondary pt-2 border-t theme-border">
+            <span>AIRPLANE MODE TESTABLE</span>
+            <button onclick="openLabModule(4)" class="text-[#EA580C] font-semibold hover:underline">Open Chip vs. Cloud →</button>
+          </div>
+        `
+      }
+    ];
+
+    function setHomeStackTab(index) {
+      appState.activeHomeStackTab = index;
+      const cardEl = document.getElementById('homeStackActiveCard');
+      const data = homeStackPreviews[index] || homeStackPreviews[0];
+
+      document.querySelectorAll('.stack-pill').forEach(btn => {
+        const isCurrent = Number(btn.dataset.stackTab) === index;
+        btn.className = isCurrent
+          ? 'stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-[#EA580C] text-white shadow-sm'
+          : 'stack-pill px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500';
+      });
+
+      if (cardEl) {
+        cardEl.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10px] uppercase tracking-wider theme-text-secondary">${data.tag}</span>
+            <span class="bg-[#C8E134] text-[#111010] font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full">${data.badge}</span>
+          </div>
+          <h3 class="display-serif text-3xl sm:text-4xl mb-1">${data.title}</h3>
+          <p class="text-xs theme-text-secondary mb-4">${data.subtitle}</p>
+          ${data.body}
+        `;
+      }
+    }
+
+    function openLabModule(moduleIndex) {
+      navigateTo('lab');
+      switchLabModule(moduleIndex);
+    }
+
+    function handleHeroPromptSubmit(event) {
+      event.preventDefault();
+      const heroInput = document.getElementById('heroPromptInput');
+      const customBox = document.getElementById('labCustomTokenInput');
+      const rawText = heroInput ? heroInput.value.trim() : '';
+
+      navigateTo('lab');
+      switchLabModule(0);
+
+      if (rawText && customBox) {
+        customBox.value = rawText;
+        activateCustomTokenizer();
+        showToast('Sentence loaded into Word Splitter');
+      } else {
+        selectTokenizerPreset(0);
+        showToast('Opened AXON Lab');
+      }
+    }
+
+    function cycleShowcaseHighlight(dir) {
+      const cards = document.querySelectorAll('.showcase-engine-card');
+      if (!cards.length) return;
+      appState.showcaseFocusIndex = (appState.showcaseFocusIndex + dir + cards.length) % cards.length;
+      cards.forEach((card, idx) => {
+        if (idx === appState.showcaseFocusIndex) {
+          card.classList.add('ring-2', 'ring-[#EA580C]', 'bg-[#22211F]');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          card.classList.remove('ring-2', 'ring-[#EA580C]', 'bg-[#22211F]');
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       4. AXON LAB TAB SWITCHER
+       ------------------------------------------------------------------------ */
+    function switchLabModule(index) {
+      appState.activeLabModule = index;
+
+      document.querySelectorAll('.lab-panel').forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx !== index);
+      });
+
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.labTab) === index;
+        btn.className = isCurrent
+          ? 'lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all bg-[#EA580C] text-white shadow-sm min-h-[40px]'
+          : 'lab-tab-btn px-4 py-2.5 rounded-xl sm:rounded-full text-xs font-medium whitespace-nowrap transition-all theme-text-secondary hover:text-orange-500 min-h-[40px]';
+      });
+
+      if (index === 2) {
+        setTimeout(renderDiffusionCanvas, 30);
+      } else if (index === 3) {
+        setTimeout(renderVectorCanvas, 30);
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       5. MODULE 01: WORD SPLITTER (TOKEN & CREATIVITY)
+       ------------------------------------------------------------------------ */
+    const wordSplitterPresets = [
+      {
+        label: 'Preset 1',
+        dialLabel: 'Preset 1: Explainer Dial',
+        text: 'AI reads words as numbered pieces called tokens!',
+        notes: {
+          safe: 'Safe Dial (0.0–0.4): Sticks strictly to the clearest, textbook definition.',
+          balanced: 'Balanced Dial (0.5–1.0): Uses a clear everyday analogy while keeping the explanation accurate.',
+          wild: 'Wild Dial (1.1–1.5): Turns the explanation into a vivid, playful metaphor.'
+        },
+        guesses: {
+          safe: [{ word: 'Each', pct: 68 }, { word: 'This', pct: 22 }, { word: 'A', pct: 10 }],
+          balanced: [{ word: 'Each', pct: 46 }, { word: 'Think', pct: 34 }, { word: 'Computers', pct: 20 }],
+          wild: [{ word: 'Imagine', pct: 38 }, { word: 'Suddenly', pct: 33 }, { word: 'Puzzle', pct: 29 }]
+        },
+        replies: {
+          safe: {
+            tone: 'Safe & Factual',
+            text: 'Each token represents a common word, sub-word, or punctuation mark mapped to a unique ID number so the model can process language mathematically.'
+          },
+          balanced: {
+            tone: 'Balanced & Clear',
+            text: 'Think of tokens like LEGO bricks of language—AI snaps numbered word pieces together to figure out what your sentence means.'
+          },
+          wild: {
+            tone: 'Wild & Imaginative',
+            text: 'Picture a symphony of glowing number-tiles dancing across silicon circuits, turning every exclamation mark into pure digital electricity!'
+          }
+        }
+      },
+      {
+        label: 'Preset 2',
+        dialLabel: 'Preset 2: Storyteller Dial',
+        text: 'A curious robot explored Intramuros at sunrise.',
+        notes: {
+          safe: 'Safe Dial (0.0–0.4): Continues the scene with realistic, straightforward actions.',
+          balanced: 'Balanced Dial (0.5–1.0): Adds warm atmospheric details to the morning walk.',
+          wild: 'Wild Dial (1.1–1.5): Introduces poetic, unexpected sci-fi storytelling twists.'
+        },
+        guesses: {
+          safe: [{ word: 'It', pct: 64 }, { word: 'The', pct: 25 }, { word: 'Sensors', pct: 11 }],
+          balanced: [{ word: 'Golden', pct: 45 }, { word: 'Its', pct: 35 }, { word: 'Cobblestones', pct: 20 }],
+          wild: [{ word: 'Whispers', pct: 36 }, { word: 'Time', pct: 34 }, { word: 'Lanterns', pct: 30 }]
+        },
+        replies: {
+          safe: {
+            tone: 'Safe & Literal',
+            text: 'It rolled quietly along the stone walls of Manila, scanning historic gates and recording morning temperature data.'
+          },
+          balanced: {
+            tone: 'Balanced Story',
+            text: 'Golden sunlight bounced off its brass lens as it paused beside Fort Santiago, listening to the city wake up.'
+          },
+          wild: {
+            tone: 'Wild Sci-Fi',
+            text: 'Every cobblestone hummed ancient memories into its copper antennas, turning dawn over Manila Bay into a living hologram!'
+          }
+        }
+      },
+      {
+        label: 'Preset 3',
+        dialLabel: 'Preset 3: Science Dial',
+        text: "Sunlight scatters blue wavelengths across Earth's atmosphere.",
+        notes: {
+          safe: 'Safe Dial (0.0–0.4): Delivers concise, accurate physics terminology.',
+          balanced: 'Balanced Dial (0.5–1.0): Explains Rayleigh scattering in friendly classroom language.',
+          wild: 'Wild Dial (1.1–1.5): Paints the sky like a cosmic prism experiment.'
+        },
+        guesses: {
+          safe: [{ word: 'This', pct: 71 }, { word: 'Short', pct: 19 }, { word: 'Gas', pct: 10 }],
+          balanced: [{ word: 'Because', pct: 48 }, { word: 'That', pct: 32 }, { word: 'Tiny', pct: 20 }],
+          wild: [{ word: 'Millions', pct: 37 }, { word: 'Like', pct: 33 }, { word: 'Ocean', pct: 30 }]
+        },
+        replies: {
+          safe: {
+            tone: 'Safe & Scientific',
+            text: 'This process, called Rayleigh scattering, occurs because shorter blue light waves collide more frequently with nitrogen and oxygen molecules.'
+          },
+          balanced: {
+            tone: 'Balanced Classroom',
+            text: 'Because blue light travels in shorter, choppier waves, air molecules bounce it in every direction—painting the daytime sky blue.'
+          },
+          wild: {
+            tone: 'Wild & Poetic',
+            text: 'Earth wraps itself in an invisible sapphire prism, shattering white starlight into a ceiling of electric cobalt above our heads!'
+          }
+        }
+      },
+      {
+        label: 'Preset 4',
+        dialLabel: 'Preset 4: Copywriter Dial',
+        text: 'Warm coffee, quiet tables, and late-night code.',
+        notes: {
+          safe: 'Safe Dial (0.0–0.4): Writes a clean, dependable cafe description.',
+          balanced: 'Balanced Dial (0.5–1.0): Crafts a catchy, inviting tagline for students.',
+          wild: 'Wild Dial (1.1–1.5): Generates bold, punchy, unconventional ad copy.'
+        },
+        guesses: {
+          safe: [{ word: 'Open', pct: 66 }, { word: 'A', pct: 22 }, { word: 'Free', pct: 12 }],
+          balanced: [{ word: 'Your', pct: 47 }, { word: 'Built', pct: 33 }, { word: 'Where', pct: 20 }],
+          wild: [{ word: 'Fuel', pct: 39 }, { word: 'Zero', pct: 32 }, { word: 'Midnight', pct: 29 }]
+        },
+        replies: {
+          safe: {
+            tone: 'Safe Tagline',
+            text: 'Open until midnight with fast Wi-Fi, power outlets at every seat, and freshly brewed espresso for students.'
+          },
+          balanced: {
+            tone: 'Balanced Tagline',
+            text: 'Your favorite late-night study spot—where fresh espresso meets bug-free code and zero distractions.'
+          },
+          wild: {
+            tone: 'Wild Ad Copy',
+            text: 'Liquid rocket fuel for nocturnal builders—compile dreams at 2 AM while rain taps against the windowpane!'
+          }
+        }
+      },
+      {
+        label: 'Preset 5',
+        dialLabel: 'Preset 5: Futurist Dial',
+        text: 'Modern smartphones run neural networks offline in milliseconds.',
+        notes: {
+          safe: 'Safe Dial (0.0–0.4): Focuses on hardware efficiency and privacy facts.',
+          balanced: 'Balanced Dial (0.5–1.0): Highlights everyday mobile AI benefits clearly.',
+          wild: 'Wild Dial (1.1–1.5): Envisions pocket supercomputers reshaping daily life.'
+        },
+        guesses: {
+          safe: [{ word: 'Dedicated', pct: 69 }, { word: 'Local', pct: 21 }, { word: 'This', pct: 10 }],
+          balanced: [{ word: 'Built-in', pct: 49 }, { word: 'That', pct: 31 }, { word: 'Your', pct: 20 }],
+          wild: [{ word: 'Pocket', pct: 37 }, { word: 'Silent', pct: 34 }, { word: 'Imagine', pct: 29 }]
+        },
+        replies: {
+          safe: {
+            tone: 'Safe & Technical',
+            text: 'Dedicated Neural Processing Units (NPUs) execute quantized matrix operations locally, keeping user data private and conserving battery.'
+          },
+          balanced: {
+            tone: 'Balanced Insight',
+            text: 'Built-in AI chips let your phone translate signs, clean up photos, and transcribe voice notes instantly—even in airplane mode.'
+          },
+          wild: {
+            tone: 'Wild Futurist',
+            text: 'You carry a silent, pocket-sized brain that thinks at the speed of light without ever whispering your secrets to the cloud!'
+          }
+        }
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function tokenizeRealistic(text) {
+      if (!text) return [];
+      const matches = text.match(/[A-Za-z0-9']+|[.,!?;:"()\-—]/g);
+      return matches || [];
+    }
+
+    function getConsistentTokenId(token) {
+      let hash = 0;
+      for (let i = 0; i < token.length; i++) {
+        hash = (hash * 31 + token.charCodeAt(i)) % 899;
+      }
+      return 100 + Math.abs(hash);
+    }
+
+    function selectTokenizerPreset(index) {
+      appState.tokenizerMode = 'preset';
+      appState.activeTokenizerPreset = index;
+
+      const preset = wordSplitterPresets[index] || wordSplitterPresets[0];
+      const lockedBox = document.getElementById('labLockedPresetBox');
+      const lockedText = document.getElementById('labLockedPresetText');
+      const customContainer = document.getElementById('labCustomTokenContainer');
+
+      if (lockedText) lockedText.textContent = preset.text;
+      if (lockedBox) {
+        lockedBox.classList.add('border-[#EA580C]', 'ring-1', 'ring-[#EA580C]/40');
+        lockedBox.classList.remove('opacity-65');
+      }
+      if (customContainer) {
+        customContainer.classList.remove('border-[#0891B2]', 'ring-1', 'ring-[#0891B2]/40');
+      }
+
+      document.querySelectorAll('.tok-preset-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.tokPreset) === index;
+        btn.className = isCurrent
+          ? 'tok-preset-btn bg-[#EA580C] text-white px-3 py-1.5 rounded-full text-xs font-medium transition-colors'
+          : 'tok-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-1.5 rounded-full text-xs transition-colors';
+      });
+
+      updateTokenizerLab();
+    }
+
+    function activateCustomTokenizer() {
+      const inputEl = document.getElementById('labCustomTokenInput');
+      const clearBtn = document.getElementById('clearCustomTokenBtn');
+      const lockedBox = document.getElementById('labLockedPresetBox');
+      const customContainer = document.getElementById('labCustomTokenContainer');
+
+      if (!inputEl) return;
+      const val = inputEl.value;
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', val.length === 0);
+      }
+
+      if (val.trim().length > 0) {
+        appState.tokenizerMode = 'custom';
+        if (lockedBox) {
+          lockedBox.classList.remove('border-[#EA580C]', 'ring-1', 'ring-[#EA580C]/40');
+          lockedBox.classList.add('opacity-65');
+        }
+        if (customContainer) {
+          customContainer.classList.add('border-[#0891B2]', 'ring-1', 'ring-[#0891B2]/40');
+        }
+        document.querySelectorAll('.tok-preset-btn').forEach(btn => {
+          btn.className = 'tok-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-1.5 rounded-full text-xs transition-colors';
+        });
+      } else {
+        selectTokenizerPreset(appState.activeTokenizerPreset);
+        return;
+      }
+
+      updateTokenizerLab();
+    }
+
+    function clearCustomTokenizer() {
+      const inputEl = document.getElementById('labCustomTokenInput');
+      const clearBtn = document.getElementById('clearCustomTokenBtn');
+      if (inputEl) inputEl.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      selectTokenizerPreset(appState.activeTokenizerPreset);
+    }
+
+    function resetTokenizer() {
+      const slider = document.getElementById('labTempSlider');
+      if (slider) slider.value = '0.7';
+      clearCustomTokenizer();
+      selectTokenizerPreset(0);
+      showToast('Word Splitter reset');
+    }
+
+    function copyActiveTokenizerText() {
+      const preset = wordSplitterPresets[appState.activeTokenizerPreset] || wordSplitterPresets[0];
+      const customInput = document.getElementById('labCustomTokenInput');
+      const text = appState.tokenizerMode === 'custom' && customInput
+        ? customInput.value
+        : preset.text;
+      copyTextToClipboard(text, 'Sentence copied');
+    }
+
+    function updateTokenizerLab() {
+      const preset = wordSplitterPresets[appState.activeTokenizerPreset] || wordSplitterPresets[0];
+      const customInput = document.getElementById('labCustomTokenInput');
+      const isCustom = appState.tokenizerMode === 'custom' && customInput && customInput.value.trim().length > 0;
+      const activeText = isCustom ? customInput.value : preset.text;
+
+      const slider = document.getElementById('labTempSlider');
+      const temp = slider ? parseFloat(slider.value) : 0.7;
+
+      // Determine Safe / Balanced / Wild tier
+      let tier = 'balanced';
+      let tierLabel = 'BALANCED';
+      if (temp <= 0.4) {
+        tier = 'safe';
+        tierLabel = 'SAFE';
+      } else if (temp >= 1.1) {
+        tier = 'wild';
+        tierLabel = 'WILD';
+      }
+
+      // Rotate SVG needle (-65deg at 0.0 to +65deg at 1.5)
+      const angle = -65 + (temp / 1.5) * 130;
+      const needle = document.getElementById('creativityDialNeedle');
+      if (needle) needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 60 58)`);
+
+      const tempValEl = document.getElementById('labTempValue');
+      const modeBadgeEl = document.getElementById('labTempModeBadge');
+      const dialPresetLabel = document.getElementById('labDialPresetLabel');
+      const dialBehaviorNote = document.getElementById('labDialBehaviorNote');
+
+      if (tempValEl) tempValEl.textContent = temp.toFixed(1);
+      if (modeBadgeEl) modeBadgeEl.textContent = tierLabel;
+      if (dialPresetLabel) dialPresetLabel.textContent = preset.dialLabel;
+      if (dialBehaviorNote) dialBehaviorNote.textContent = preset.notes[tier];
+
+      // Tokenize active text
+      const tokens = tokenizeRealistic(activeText);
+      const pieceCount = tokens.length;
+      const charCount = activeText.length;
+      const pct = Math.min(100, (pieceCount / 4096) * 100);
+
+      const tokenCountEl = document.getElementById('labTokenCount');
+      const charCountEl = document.getElementById('labCharCount');
+      const activeSourceEl = document.getElementById('labTempMode');
+      const contextPctEl = document.getElementById('labContextPct');
+      const contextBarEl = document.getElementById('labContextBar');
+
+      if (tokenCountEl) tokenCountEl.textContent = pieceCount;
+      if (charCountEl) charCountEl.textContent = charCount;
+      if (activeSourceEl) activeSourceEl.textContent = isCustom ? 'CUSTOM BOX' : preset.label.toUpperCase();
+      if (contextPctEl) contextPctEl.textContent = `${pieceCount} / 4,096 (${pct.toFixed(2)}%)`;
+      if (contextBarEl) contextBarEl.style.width = `${Math.max(pieceCount > 0 ? 3 : 0, pct)}%`;
+
+      // Render color-coded token pills
+      const pillStyles = [
+        'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+        'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
+        'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
+        'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+        'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+      ];
+
+      const chipsEl = document.getElementById('labTokenChips');
+      if (chipsEl) {
+        if (tokens.length === 0) {
+          chipsEl.innerHTML = '<span class="text-xs theme-text-secondary italic">Type words to see numbered token pills...</span>';
+        } else {
+          chipsEl.innerHTML = tokens.map((tok, i) => {
+            const id = getConsistentTokenId(tok);
+            const style = pillStyles[i % pillStyles.length];
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-xs ${style}">
+              <span>${escapeHtml(tok)}</span>
+              <span class="text-[10px] opacity-65">#${id}</span>
+            </span>`;
+          }).join('');
+        }
+      }
+
+      // Render 3 "Next Word" Guesses & Sample AI Reply (Preset-only offline behavior)
+      const guessesEl = document.getElementById('labNextTokenBars');
+      const behaviorTagEl = document.getElementById('labTempBehaviorTag');
+      const replyToneEl = document.getElementById('labReplyToneLabel');
+      const replyTextEl = document.getElementById('labSampleReplyText');
+      const replySourceEl = document.getElementById('labReplySourceTag');
+
+      if (isCustom) {
+        if (behaviorTagEl) behaviorTagEl.textContent = 'Offline Mode';
+        if (guessesEl) {
+          guessesEl.innerHTML = `
+            <div class="p-3 rounded-xl border border-dashed theme-border text-[11px] theme-text-secondary leading-relaxed">
+              Custom typing splits your words offline. Click any of the <strong>5 Quick Presets</strong> above to see live next-word probabilities.
+            </div>
+          `;
+        }
+        if (replyToneEl) replyToneEl.textContent = 'Offline Tokenizer';
+        if (replyTextEl) {
+          replyTextEl.innerHTML = `
+            <span class="theme-text-secondary">AXON runs 100% offline without a cloud language model, so sample AI replies only respond to the 5 built-in presets.</span>
+            <button type="button" onclick="clearCustomTokenizer()" class="mt-2 inline-block font-mono text-[10px] text-[#EA580C] font-semibold hover:underline">
+              ← Return to ${preset.label}
+            </button>
+          `;
+        }
+        if (replySourceEl) replySourceEl.textContent = 'Custom Typing Box • Token counter active';
+      } else {
+        const guesses = preset.guesses[tier];
+        const reply = preset.replies[tier];
+
+        if (behaviorTagEl) {
+          behaviorTagEl.textContent = tier === 'safe' ? 'High Certainty' : tier === 'wild' ? 'Wide Spread' : 'Balanced Odds';
+        }
+
+        if (guessesEl) {
+          guessesEl.innerHTML = guesses.map((g, idx) => `
+            <div class="space-y-1">
+              <div class="flex justify-between font-mono text-[11px]">
+                <span>"${escapeHtml(g.word)}"</span>
+                <span class="font-semibold">${g.pct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-zinc-300/40 dark:bg-zinc-700/50 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-200 ${idx === 0 ? 'bg-[#EA580C]' : idx === 1 ? 'bg-[#0891B2]' : 'bg-emerald-500'}" style="width: ${g.pct}%"></div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (replyToneEl) replyToneEl.textContent = reply.tone;
+        if (replyTextEl) replyTextEl.textContent = reply.text;
+        if (replySourceEl) replySourceEl.textContent = `${preset.label} • Adjust dial to test Safe, Balanced, or Wild`;
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       6. MODULE 02: PROMPT BUILDER
+       ------------------------------------------------------------------------ */
+    const promptScenarios = {
+      code: {
+        baseLine: 'Task: Fix why my JavaScript button click counter stops updating after 10 clicks.',
+        roleLine: 'Role: Act as a senior frontend JavaScript engineer mentoring a student.',
+        cotLine: 'Thinking: Trace the variable state and event listener step by step before showing the fix.',
+        formatLine: 'Rules: Return 3 short bullet points and one clean corrected code snippet.',
+        vagueReply: 'Check your click variable or event listener in JavaScript. Sometimes a condition or scope issue stops it from counting past 10.',
+        expertIntro: 'As a senior frontend engineer, I spotted why your counter stalls at 10:',
+        cotSteps: [
+          '1. Check if the counter variable is declared inside the click handler instead of outside.',
+          '2. Verify there is no early return or string concatenation bug ("10" + 1).',
+          '3. Update the DOM textContent immediately after incrementing.'
+        ],
+        bulletRules: [
+          '• Keep `let count = 0` outside the click function.',
+          '• Convert input values with `Number()` before adding.',
+          '• Clean fix: `btn.onclick = () => { count++; out.textContent = count; };`'
+        ]
+      },
+      design: {
+        baseLine: 'Task: Review my mobile landing page so visitors can read and tap buttons easily.',
+        roleLine: 'Role: Act as a lead mobile UI/UX designer focused on WCAG accessibility.',
+        cotLine: 'Thinking: Evaluate text contrast, button spacing, and thumb reach step by step.',
+        formatLine: 'Rules: Present findings as 3 actionable bullet improvements under 60 words.',
+        vagueReply: 'Make sure your text is big enough to read on phones and add some padding around your buttons so users do not tap the wrong thing.',
+        expertIntro: 'From a mobile UI/UX accessibility perspective, here is how to sharpen your layout:',
+        cotSteps: [
+          '1. Audit color contrast between button labels and backgrounds (aim for 4.5:1+).',
+          '2. Measure tap target height so thumbs can hit buttons comfortably.',
+          '3. Place primary actions within easy lower-screen thumb reach.'
+        ],
+        bulletRules: [
+          '• Increase CTA button height to at least 44px with 12px outer spacing.',
+          '• Pair high-contrast white text (#FFFFFF) on vibrant orange (#EA580C).',
+          '• Stack multi-column cards vertically below 768px width.'
+        ]
+      },
+      study: {
+        baseLine: 'Task: Explain how Neural Processing Units (NPUs) help smartphones run AI.',
+        roleLine: 'Role: Act as a Computer Science instructor explaining hardware to first-year students.',
+        cotLine: 'Thinking: Compare CPU, GPU, and NPU roles step by step using a simple analogy.',
+        formatLine: 'Rules: Summarize into 3 scannable takeaways with bold key terms.',
+        vagueReply: 'An NPU is a special chip inside modern smartphones that helps run artificial intelligence features faster while saving battery.',
+        expertIntro: 'Think of your phone’s chips as a specialized team working together on AI tasks:',
+        cotSteps: [
+          '1. The CPU acts as the general manager handling apps and screen taps.',
+          '2. The GPU handles heavy graphics and massive parallel math.',
+          '3. The NPU specializes in low-power AI math so features run offline without draining battery.'
+        ],
+        bulletRules: [
+          '• **Speed:** Processes voice and camera AI in milliseconds.',
+          '• **Battery:** Uses a fraction of the power of a desktop GPU.',
+          '• **Privacy:** Keeps personal data directly on your phone.'
+        ]
+      }
+    };
+
+    function updatePromptArchitect() {
+      const selectEl = document.getElementById('promptScenarioSelect');
+      const roleCb = document.getElementById('toggleRole');
+      const cotCb = document.getElementById('toggleCot');
+      const formatCb = document.getElementById('toggleFormat');
+
+      const key = selectEl ? selectEl.value : 'code';
+      const data = promptScenarios[key] || promptScenarios.code;
+
+      const hasRole = roleCb ? roleCb.checked : false;
+      const hasCot = cotCb ? cotCb.checked : false;
+      const hasFormat = formatCb ? formatCb.checked : false;
+
+      const activeCount = (hasRole ? 1 : 0) + (hasCot ? 1 : 0) + (hasFormat ? 1 : 0);
+      const score = 25 + activeCount * 25;
+
+      const scoreValEl = document.getElementById('promptScoreValue');
+      const scoreBarEl = document.getElementById('promptScoreBar');
+      const scoreHintEl = document.getElementById('promptScoreHint');
+      const badgeTagEl = document.getElementById('structuredBadgeTag');
+
+      if (scoreValEl) scoreValEl.textContent = `${score}%`;
+      if (scoreBarEl) scoreBarEl.style.width = `${score}%`;
+      if (scoreHintEl) {
+        scoreHintEl.textContent = `Base request (25%) + ${activeCount} technique${activeCount === 1 ? '' : 's'} active (${score}%)`;
+      }
+      if (badgeTagEl) {
+        badgeTagEl.textContent = `${activeCount} MODULE${activeCount === 1 ? '' : 'S'} ON`;
+      }
+
+      // Assembled Prompt Lines
+      const linesEl = document.getElementById('assembledPromptLines');
+      if (linesEl) {
+        let html = `<div class="p-2.5 rounded-xl theme-card border theme-border">${escapeHtml(data.baseLine)}</div>`;
+        if (hasRole) {
+          html += `<div class="p-2.5 rounded-xl bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30">+ ${escapeHtml(data.roleLine)}</div>`;
+        }
+        if (hasCot) {
+          html += `<div class="p-2.5 rounded-xl bg-orange-500/15 text-[#EA580C] border border-orange-500/30">+ ${escapeHtml(data.cotLine)}</div>`;
+        }
+        if (hasFormat) {
+          html += `<div class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">+ ${escapeHtml(data.formatLine)}</div>`;
+        }
+        linesEl.innerHTML = html;
+      }
+
+      // Weak vs. Structured Reply
+      const vagueEl = document.getElementById('vagueOutputText');
+      const structuredEl = document.getElementById('structuredOutputText');
+
+      if (vagueEl) vagueEl.textContent = data.vagueReply;
+
+      if (structuredEl) {
+        if (activeCount === 0) {
+          structuredEl.innerHTML = `<p class="theme-text-secondary italic">${escapeHtml(data.vagueReply)} <span class="block mt-2 font-mono text-[10px] text-[#EA580C]">(Check boxes on the left to add expert framing, numbered steps, or bullet rules.)</span></p>`;
+        } else {
+          let replyHtml = '';
+          if (hasRole) {
+            replyHtml += `<p class="font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(data.expertIntro)}</p>`;
+          }
+          if (hasCot) {
+            replyHtml += `<div class="space-y-1 pl-2 border-l-2 border-[#EA580C]">${data.cotSteps.map(s => `<p>${escapeHtml(s)}</p>`).join('')}</div>`;
+          }
+          if (hasFormat) {
+            replyHtml += `<div class="space-y-1 p-2.5 rounded-xl bg-emerald-500/10">${data.bulletRules.map(b => `<p>${escapeHtml(b)}</p>`).join('')}</div>`;
+          }
+          structuredEl.innerHTML = replyHtml;
+        }
+      }
+    }
+
+    function resetPromptArchitect() {
+      const selectEl = document.getElementById('promptScenarioSelect');
+      const roleCb = document.getElementById('toggleRole');
+      const cotCb = document.getElementById('toggleCot');
+      const formatCb = document.getElementById('toggleFormat');
+      if (selectEl) selectEl.value = 'code';
+      if (roleCb) roleCb.checked = true;
+      if (cotCb) cotCb.checked = true;
+      if (formatCb) formatCb.checked = false;
+      updatePromptArchitect();
+      showToast('Prompt Builder reset');
+    }
+
+    function copyPromptTemplate() {
+      const selectEl = document.getElementById('promptScenarioSelect');
+      const roleCb = document.getElementById('toggleRole');
+      const cotCb = document.getElementById('toggleCot');
+      const formatCb = document.getElementById('toggleFormat');
+
+      const data = promptScenarios[selectEl ? selectEl.value : 'code'] || promptScenarios.code;
+      const lines = [data.baseLine];
+      if (roleCb && roleCb.checked) lines.push(data.roleLine);
+      if (cotCb && cotCb.checked) lines.push(data.cotLine);
+      if (formatCb && formatCb.checked) lines.push(data.formatLine);
+
+      copyTextToClipboard(lines.join('\n'), 'Assembled prompt copied');
+    }
+
+    /* ------------------------------------------------------------------------
+       7. MODULE 03: IMAGE UNBLURRER (DIFFUSION)
+       ------------------------------------------------------------------------ */
+    const diffusionPresets = [
+      { name: 'Sunset Peaks' },
+      { name: 'Neon Grid' },
+      { name: 'Geometric Shapes' }
+    ];
+
+    function selectDiffusionPreset(index) {
+      appState.diffusionPresetIndex = index;
+      document.querySelectorAll('.diff-preset-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.diffPreset) === index;
+        btn.className = isCurrent
+          ? 'diff-preset-btn bg-[#EA580C] text-white px-3 py-2.5 rounded-xl text-xs font-medium text-center transition-all'
+          : 'diff-preset-btn theme-card-subtle hover:border-[#EA580C] px-3 py-2.5 rounded-xl text-xs font-medium text-center transition-all';
+      });
+      const readoutEl = document.getElementById('diffusionPromptReadout');
+      if (readoutEl) {
+        readoutEl.textContent = `Scene: "${diffusionPresets[index].name}"`;
+      }
+      renderDiffusionCanvas();
+    }
+
+    function setDiffusionStep(step) {
+      const slider = document.getElementById('diffusionStepSlider');
+      if (slider) slider.value = String(step);
+      renderDiffusionCanvas();
+    }
+
+    function resetDiffusion() {
+      clearInterval(appState.autoDenoiseTimer);
+      appState.diffusionPresetIndex = 0;
+      selectDiffusionPreset(0);
+      setDiffusionStep(18);
+      showToast('Image Unblurrer reset');
+    }
+
+    function runAutoDenoise() {
+      clearInterval(appState.autoDenoiseTimer);
+      let current = 1;
+      setDiffusionStep(current);
+
+      appState.autoDenoiseTimer = setInterval(() => {
+        current += 1;
+        setDiffusionStep(current);
+        if (current >= 50) {
+          clearInterval(appState.autoDenoiseTimer);
+          showToast('Image unblurred (Step 50 / 50)');
+        }
+      }, 45);
+    }
+
+    function drawCleanDiffusionScene(ctx, w, h, presetIdx) {
+      ctx.save();
+      if (presetIdx === 0) {
+        // Scene 0: Sunset Peaks
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#1E1B4B');
+        sky.addColorStop(0.52, '#EA580C');
+        sky.addColorStop(1, '#FDE047');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Glowing Sun
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.48, Math.min(w, h) * 0.17, 0, Math.PI * 2);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fill();
+
+        // Back Mountain Range
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.65);
+        ctx.lineTo(w * 0.28, h * 0.42);
+        ctx.lineTo(w * 0.55, h * 0.64);
+        ctx.lineTo(w * 0.8, h * 0.38);
+        ctx.lineTo(w, h * 0.6);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = '#431407';
+        ctx.fill();
+
+        // Foreground Ridge
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.78);
+        ctx.lineTo(w * 0.42, h * 0.52);
+        ctx.lineTo(w * 0.72, h * 0.75);
+        ctx.lineTo(w, h * 0.58);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = '#141413';
+        ctx.fill();
+      } else if (presetIdx === 1) {
+        // Scene 1: Neon Grid
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#090D16');
+        bg.addColorStop(0.55, '#1E1B4B');
+        bg.addColorStop(1, '#0891B2');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Retro Synth Sun
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.42, Math.min(w, h) * 0.19, 0, Math.PI * 2);
+        ctx.fillStyle = '#EA580C';
+        ctx.fill();
+
+        // Horizon Line
+        const horizonY = h * 0.56;
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(0, horizonY, w, h - horizonY);
+
+        // Perspective Neon Grid Lines
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 1.6;
+        for (let i = -8; i <= 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5 + i * (w * 0.04), horizonY);
+          ctx.lineTo(w * 0.5 + i * (w * 0.16), h);
+          ctx.stroke();
+        }
+        for (let r = 1; r <= 6; r++) {
+          const y = horizonY + Math.pow(r / 6, 1.6) * (h - horizonY);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+      } else {
+        // Scene 2: Geometric Shapes
+        ctx.fillStyle = '#111010';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle Grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 36) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Bold Geometric Composition
+        ctx.fillStyle = '#EA580C';
+        ctx.beginPath();
+        ctx.arc(w * 0.34, h * 0.5, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0891B2';
+        ctx.fillRect(w * 0.48, h * 0.26, w * 0.24, h * 0.48);
+
+        ctx.fillStyle = '#C8E134';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h * 0.22);
+        ctx.lineTo(w * 0.68, h * 0.74);
+        ctx.lineTo(w * 0.32, h * 0.74);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderDiffusionCanvas() {
+      const canvas = document.getElementById('diffusionCanvas');
+      if (!canvas) return;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(280, Math.floor(rect.width || 560));
+      const height = Math.max(180, Math.floor(rect.height || 350));
+
+      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const slider = document.getElementById('diffusionStepSlider');
+      const step = slider ? parseInt(slider.value, 10) : 18;
+      // Step 1 => 100% noise, Step 50 => 0% noise
+      const noiseRatio = Math.max(0, Math.min(1, (50 - step) / 49));
+      const noisePct = Math.round(noiseRatio * 100);
+
+      // Update labels
+      const stepLabel = document.getElementById('diffusionStepLabel');
+      const noiseBadge = document.getElementById('diffusionNoisePct');
+      const stepCard = document.getElementById('diffusionStepCardVal');
+      const clarityCard = document.getElementById('diffusionClarityState');
+      const noiseCard = document.getElementById('diffusionNoiseCardVal');
+
+      if (stepLabel) stepLabel.textContent = `Step ${step} / 50`;
+      if (noiseBadge) noiseBadge.textContent = `Noise: ${noisePct}%`;
+      if (stepCard) stepCard.textContent = `${step} / 50`;
+      if (noiseCard) noiseCard.textContent = `${noisePct}%`;
+      if (clarityCard) {
+        clarityCard.textContent = step === 50 ? '100% Sharp' : step >= 32 ? 'Nearly Clear' : step >= 12 ? 'Clearing Up' : 'Heavy Static';
+      }
+
+      // Draw clean base artwork with progressive blur
+      ctx.clearRect(0, 0, width, height);
+      const blurPx = (noiseRatio * 18).toFixed(1);
+      ctx.filter = noiseRatio > 0.02 ? `blur(${blurPx}px)` : 'none';
+      drawCleanDiffusionScene(ctx, width, height, appState.diffusionPresetIndex);
+      ctx.filter = 'none';
+
+      // Overlay colored static pixel blocks that shrink and fade to 0% at Step 50
+      if (noiseRatio > 0.005) {
+        const blockSize = Math.max(4, Math.round(4 + noiseRatio * 18));
+        const palette = ['#EA580C', '#0891B2', '#C8E134', '#A855F7', '#F4F4F2', '#141413'];
+        ctx.globalAlpha = Math.pow(noiseRatio, 0.85);
+
+        let seed = step * 97 + appState.diffusionPresetIndex * 31;
+        for (let y = 0; y < height; y += blockSize) {
+          for (let x = 0; x < width; x += blockSize) {
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            ctx.fillStyle = palette[seed % palette.length];
+            ctx.fillRect(x, y, blockSize, blockSize);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    }
+
+    /* ------------------------------------------------------------------------
+       8. MODULE 04: AI VISION & WORD MAP
+       ------------------------------------------------------------------------ */
+    const visionObjects = [
+      {
+        name: 'Laptop Computer',
+        confidence: 97,
+        coords: 'X: 165, Y: 138 (210 × 128 px)',
+        color: '#C8E134',
+        reason: 'Detected a hinged rectangular screen bezel, glowing blue display panel, and angled keyboard base.'
+      },
+      {
+        name: 'Coffee Mug',
+        confidence: 93,
+        coords: 'X: 425, Y: 212 (54 × 68 px)',
+        color: '#F59E0B',
+        reason: 'Recognized the cylindrical ceramic body, side C-shaped handle, and rising steam curves.'
+      },
+      {
+        name: 'Potted Plant',
+        confidence: 91,
+        coords: 'X: 68, Y: 152 (44 × 128 px)',
+        color: '#34D399',
+        reason: 'Matched clustered green leaf blades emerging from a tapered terracotta pot on the desk.'
+      },
+      {
+        name: 'Spiral Notebook',
+        confidence: 88,
+        coords: 'X: 515, Y: 232 (76 × 48 px)',
+        color: '#38BDF8',
+        reason: 'Identified flat rectangular paper pages with horizontal ruled lines resting near the right edge.'
+      }
+    ];
+
+    function switchPerceptionMode(mode) {
+      appState.perceptionMode = mode;
+      const visionPane = document.getElementById('perception-vision-pane');
+      const vectorPane = document.getElementById('perception-vector-pane');
+      const visionBtn = document.getElementById('percModeVisionBtn');
+      const vectorBtn = document.getElementById('percModeVectorBtn');
+
+      if (visionPane) visionPane.classList.toggle('hidden', mode !== 'vision');
+      if (vectorPane) vectorPane.classList.toggle('hidden', mode !== 'vector');
+
+      if (visionBtn) {
+        visionBtn.className = mode === 'vision'
+          ? 'px-4 py-2 rounded-full text-xs font-medium bg-[#EA580C] text-white transition-all'
+          : 'px-4 py-2 rounded-full text-xs font-medium theme-text-secondary hover:text-orange-500 transition-all';
+      }
+      if (vectorBtn) {
+        vectorBtn.className = mode === 'vector'
+          ? 'px-4 py-2 rounded-full text-xs font-medium bg-[#EA580C] text-white transition-all'
+          : 'px-4 py-2 rounded-full text-xs font-medium theme-text-secondary hover:text-orange-500 transition-all';
+      }
+
+      if (mode === 'vector') {
+        setTimeout(renderVectorCanvas, 30);
+      }
+    }
+
+    function inspectVisionObject(index) {
+      appState.selectedVisionObj = index;
+      const obj = visionObjects[index] || visionObjects[0];
+
+      document.querySelectorAll('.cv-bbox-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.bbox) === index;
+        if (isCurrent) {
+          btn.classList.add('ring-4', 'ring-white/75', 'scale-[1.02]');
+        } else {
+          btn.classList.remove('ring-4', 'ring-white/75', 'scale-[1.02]');
+        }
+      });
+
+      const inspectorEl = document.getElementById('visionInspectorCard');
+      if (inspectorEl) {
+        inspectorEl.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase text-[#0891B2] font-semibold">SELECTED OBJECT</span>
+            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#C8E134] text-[#111010]">${obj.confidence}% SURE</span>
+          </div>
+          <h3 class="display-serif text-3xl">${obj.name}</h3>
+          <div class="font-mono text-[11px] theme-text-secondary p-2.5 rounded-xl theme-card border theme-border">
+            BOUNDING BOX: ${obj.coords}
+          </div>
+          <p class="text-xs theme-text-secondary leading-relaxed">
+            <strong class="text-[var(--text-primary)]">Why AI recognized it:</strong> ${obj.reason}
+          </p>
+        `;
+      }
+    }
+
+    function filterVisionBoxes() {
+      const slider = document.getElementById('visionThreshSlider');
+      const valEl = document.getElementById('visionThreshVal');
+      const threshold = slider ? parseInt(slider.value, 10) : 80;
+      if (valEl) valEl.textContent = `${threshold}%`;
+
+      document.querySelectorAll('.cv-bbox-btn').forEach(btn => {
+        const idx = Number(btn.dataset.bbox);
+        const obj = visionObjects[idx];
+        const visible = obj && obj.confidence >= threshold;
+        btn.classList.toggle('opacity-20', !visible);
+        btn.classList.toggle('pointer-events-none', !visible);
+      });
+    }
+
+    const vectorNodes = [
+      { word: 'Laptop', x: 0.22, y: 0.26, group: 'Tech', color: '#38BDF8' },
+      { word: 'Code', x: 0.34, y: 0.33, group: 'Tech', color: '#38BDF8' },
+      { word: 'Phone', x: 0.26, y: 0.42, group: 'Tech', color: '#38BDF8' },
+      { word: 'Coffee', x: 0.74, y: 0.28, group: 'Cafe', color: '#F59E0B' },
+      { word: 'Espresso', x: 0.82, y: 0.38, group: 'Cafe', color: '#F59E0B' },
+      { word: 'Sunrise', x: 0.68, y: 0.74, group: 'Nature', color: '#34D399' },
+      { word: 'Mountain', x: 0.80, y: 0.68, group: 'Nature', color: '#34D399' },
+      { word: 'Ocean', x: 0.62, y: 0.82, group: 'Nature', color: '#34D399' }
+    ];
+
+    function selectVectorWord(word) {
+      const pair = appState.selectedVectorWords;
+      if (pair[1] === word) return;
+      appState.selectedVectorWords = [pair[1], word];
+      renderVectorCanvas();
+    }
+
+    function handleVectorCanvasClick(event) {
+      const canvas = document.getElementById('vectorSpaceCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const clickX = (event.clientX - rect.left) / rect.width;
+      const clickY = (event.clientY - rect.top) / rect.height;
+
+      let closest = null;
+      let bestDist = 0.14;
+      vectorNodes.forEach(node => {
+        const d = Math.hypot(node.x - clickX, node.y - clickY);
+        if (d < bestDist) {
+          bestDist = d;
+          closest = node.word;
+        }
+      });
+
+      if (closest) {
+        selectVectorWord(closest);
+      }
+    }
+
+    function renderVectorCanvas() {
+      const canvas = document.getElementById('vectorSpaceCanvas');
+      const chipsContainer = document.getElementById('vectorWordChips');
+      const [w1, w2] = appState.selectedVectorWords;
+
+      if (chipsContainer) {
+        chipsContainer.innerHTML = vectorNodes.map(node => {
+          const isSelected = node.word === w1 || node.word === w2;
+          return `<button type="button" onclick="selectVectorWord('${node.word}')" class="px-3 py-1.5 rounded-full font-mono text-xs transition-all ${
+            isSelected
+              ? 'bg-[#EA580C] text-white font-semibold shadow-sm'
+              : 'theme-card-subtle hover:border-[#EA580C]'
+          }">${node.word}</button>`;
+        }).join('');
+      }
+
+      const nodeA = vectorNodes.find(n => n.word === w1) || vectorNodes[0];
+      const nodeB = vectorNodes.find(n => n.word === w2) || vectorNodes[1];
+      const dist = Math.hypot(nodeA.x - nodeB.x, nodeA.y - nodeB.y);
+      const similarityPct = Math.max(12, Math.min(99, Math.round((1 - dist / 0.95) * 100)));
+
+      const pairEl = document.getElementById('vectorComparedPair');
+      const scoreEl = document.getElementById('vectorCosineScore');
+      const distEl = document.getElementById('vectorGridDistance');
+      const expEl = document.getElementById('vectorExplanation');
+
+      if (pairEl) pairEl.textContent = `${nodeA.word} ↔ ${nodeB.word}`;
+      if (scoreEl) scoreEl.textContent = `${similarityPct}%`;
+      if (distEl) distEl.textContent = `${dist.toFixed(2)} units`;
+      if (expEl) {
+        if (nodeA.group === nodeB.group) {
+          expEl.textContent = `"${nodeA.word}" and "${nodeB.word}" sit close together in the ${nodeA.group} cluster because the AI learned they share related meanings.`;
+        } else {
+          expEl.textContent = `"${nodeA.word}" (${nodeA.group}) and "${nodeB.word}" (${nodeB.group}) are far apart on the grid because they belong to different topic clusters.`;
+        }
+      }
+
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(280, Math.floor(rect.width - 24 || 520));
+      const height = Math.max(180, Math.floor(rect.height - 24 || 320));
+
+      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw subtle 2D grid lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 1; gx < 6; gx++) {
+        ctx.beginPath();
+        ctx.moveTo((width / 6) * gx, 0);
+        ctx.lineTo((width / 6) * gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 1; gy < 4; gy++) {
+        ctx.beginPath();
+        ctx.moveTo(0, (height / 4) * gy);
+        ctx.lineTo(width, (height / 4) * gy);
+        ctx.stroke();
+      }
+
+      // Draw dashed connecting line between the two selected words
+      const ax = nodeA.x * width;
+      const ay = nodeA.y * height;
+      const bx = nodeB.x * width;
+      const by = nodeB.y * height;
+
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#EA580C';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.restore();
+
+      // Midpoint similarity pill
+      const midX = (ax + bx) / 2;
+      const midY = (ay + by) / 2;
+      ctx.fillStyle = '#EA580C';
+      ctx.beginPath();
+      ctx.roundRect(midX - 24, midY - 11, 48, 22, 11);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${similarityPct}%`, midX, midY + 3.5);
+      ctx.textAlign = 'left';
+
+      // Plot all 8 word dots
+      vectorNodes.forEach(node => {
+        const cx = node.x * width;
+        const cy = node.y * height;
+        const isSelected = node.word === w1 || node.word === w2;
+
+        // Subtle outer interactive halo on every clickable dot
+        ctx.beginPath();
+        ctx.arc(cx, cy, isSelected ? 15 : 11, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? 'rgba(234, 88, 12, 0.28)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, isSelected ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? '#EA580C' : node.color;
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = isSelected ? 2 : 1.2;
+        ctx.stroke();
+
+        ctx.font = isSelected ? '700 12px "Inter", sans-serif' : '500 11px "Inter", sans-serif';
+        ctx.fillStyle = isSelected ? '#FFFFFF' : '#D4D4D8';
+        ctx.fillText(node.word, cx + 10, cy + 4);
+      });
+
+      ctx.restore();
+    }
+
+    /* ------------------------------------------------------------------------
+       9. MODULE 05: PHONE CHIP VS. CLOUD (CLOUD VS. EDGE NPU)
+       ------------------------------------------------------------------------ */
+    const edgeWorkloads = {
+      voice: {
+        edge: { latency: '12 ms', latencyNote: 'Instant on-device reply', battery: 'LOW DRAIN', batteryNote: 'Efficient built-in AI chip', privacy: '100%' },
+        cloud: { latency: '380 ms', latencyNote: 'Audio uploaded to server', battery: 'MODERATE DRAIN', batteryNote: 'Uses cellular/Wi-Fi radio', privacy: '45%' }
+      },
+      camera: {
+        edge: { latency: '18 ms', latencyNote: 'Live 60fps viewfinder overlay', battery: 'LOW DRAIN', batteryNote: 'Dedicated NPU vision cores', privacy: '100%' },
+        cloud: { latency: '540 ms', latencyNote: 'Frame upload + download lag', battery: 'HIGH DRAIN', batteryNote: 'Continuous camera + network', privacy: '40%' }
+      },
+      vision: {
+        edge: { latency: '45 ms', latencyNote: 'Fast local photo cleanup', battery: 'LOW DRAIN', batteryNote: 'Runs in under 1 second', privacy: '100%' },
+        cloud: { latency: '890 ms', latencyNote: 'Uploads full-res photo first', battery: 'HIGH DRAIN', batteryNote: 'Heavy data transfer', privacy: '35%' }
+      }
+    };
+
+    function setEdgeMode(mode) {
+      appState.edgeExecutionMode = mode;
+      const edgeBtn = document.getElementById('btnExecEdge');
+      const cloudBtn = document.getElementById('btnExecCloud');
+
+      if (edgeBtn) {
+        edgeBtn.className = mode === 'edge'
+          ? 'py-3 px-3 rounded-xl text-xs font-semibold bg-[#EA580C] text-white shadow-sm transition-all'
+          : 'py-3 px-3 rounded-xl text-xs font-semibold theme-text-secondary hover:text-orange-500 transition-all';
+      }
+      if (cloudBtn) {
+        cloudBtn.className = mode === 'cloud'
+          ? 'py-3 px-3 rounded-xl text-xs font-semibold bg-[#EA580C] text-white shadow-sm transition-all'
+          : 'py-3 px-3 rounded-xl text-xs font-semibold theme-text-secondary hover:text-orange-500 transition-all';
+      }
+      updateEdgeSimulator();
+    }
+
+    function updateEdgeSimulator() {
+      const taskSelect = document.getElementById('edgeTaskSelect');
+      const offlineCb = document.getElementById('edgeOfflineToggle');
+      const taskKey = taskSelect ? taskSelect.value : 'voice';
+      const isOffline = offlineCb ? offlineCb.checked : false;
+      const isEdge = appState.edgeExecutionMode === 'edge';
+
+      const taskData = (edgeWorkloads[taskKey] || edgeWorkloads.voice)[isEdge ? 'edge' : 'cloud'];
+
+      const pathStatus = document.getElementById('edgePathStatus');
+      const targetNode = document.getElementById('edgeTargetNode');
+      const latVal = document.getElementById('edgeLatencyVal');
+      const latNote = document.getElementById('edgeLatencyNote');
+      const batVal = document.getElementById('edgeBatteryVal');
+      const batNote = document.getElementById('edgeBatteryNote');
+      const netVal = document.getElementById('edgeNetworkVal');
+      const netNote = document.getElementById('edgeNetworkNote');
+      const privVal = document.getElementById('edgePrivacyVal');
+      const privNote = document.getElementById('edgePrivacyNote');
+
+      if (isEdge) {
+        if (pathStatus) pathStatus.textContent = 'STAYS ON DEVICE';
+        if (targetNode) {
+          targetNode.textContent = 'Phone AI Chip';
+          targetNode.className = 'px-3.5 py-2.5 rounded-xl bg-[#C8E134] text-[#111010] font-mono text-xs font-bold';
+        }
+        if (latVal) latVal.textContent = taskData.latency;
+        if (latNote) latNote.textContent = taskData.latencyNote;
+        if (batVal) batVal.textContent = taskData.battery;
+        if (batNote) batNote.textContent = taskData.batteryNote;
+        if (netVal) {
+          netVal.textContent = 'AVAILABLE OFFLINE';
+          netVal.className = 'font-mono text-sm font-bold text-[#0891B2] mt-2';
+        }
+        if (netNote) netNote.textContent = isOffline ? 'Still working in Airplane Mode!' : 'Works with zero internet';
+        if (privVal) privVal.textContent = taskData.privacy;
+        if (privNote) privNote.textContent = 'Data never leaves your phone';
+      } else {
+        if (pathStatus) pathStatus.textContent = isOffline ? 'CONNECTION BLOCKED' : 'SENT OVER INTERNET';
+        if (targetNode) {
+          targetNode.textContent = 'Cloud Data Center';
+          targetNode.className = 'px-3.5 py-2.5 rounded-xl bg-[#0891B2] text-white font-mono text-xs font-bold';
+        }
+        if (latVal) latVal.textContent = isOffline ? 'OFFLINE' : taskData.latency;
+        if (latNote) latNote.textContent = isOffline ? 'Cannot reach cloud server' : taskData.latencyNote;
+        if (batVal) batVal.textContent = taskData.battery;
+        if (batNote) batNote.textContent = taskData.batteryNote;
+        if (netVal) {
+          netVal.textContent = isOffline ? 'FAILED (NO WI-FI)' : 'REQUIRES INTERNET';
+          netVal.className = `font-mono text-sm font-bold mt-2 ${isOffline ? 'text-rose-500' : 'text-[#EA580C]'}`;
+        }
+        if (netNote) netNote.textContent = isOffline ? 'Turn off Airplane Mode to connect' : 'Needs active Wi-Fi or data';
+        if (privVal) privVal.textContent = taskData.privacy;
+        if (privNote) privNote.textContent = 'Processed on external servers';
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       10. VIEW 04: FIELD GUIDE & ETHICS DICTIONARY
+       ------------------------------------------------------------------------ */
+    const glossaryTerms = [
+      {
+        term: 'Tokens',
+        category: 'Language',
+        definition: 'Small chunks of text—such as whole words, parts of long words, or punctuation marks—that an AI converts into numbers so it can read sentences.'
+      },
+      {
+        term: 'Embeddings',
+        category: 'Language',
+        definition: 'A way for AI to turn words into map coordinates so ideas with similar meanings (like "Laptop" and "Code") sit close together.'
+      },
+      {
+        term: 'Temperature',
+        category: 'Language',
+        definition: 'A setting from 0.0 to 1.5 that controls how safe or adventurous an AI’s word choices are. Low values stay factual; high values get more creative.'
+      },
+      {
+        term: 'CFG Scale',
+        category: 'Vision',
+        definition: 'Classifier-Free Guidance—a dial in image generators that controls how strictly the picture sticks to your typed prompt versus exploring freely.'
+      },
+      {
+        term: 'Diffusion',
+        category: 'Vision',
+        definition: 'The step-by-step process image generators use to turn random static dots into a sharp, detailed illustration matching your text.'
+      },
+      {
+        term: 'Quantization',
+        category: 'Hardware',
+        definition: 'Compressing a large AI model’s numbers so it takes up much less memory and runs smoothly on a phone’s built-in chip.'
+      },
+      {
+        term: 'NPU (Phone AI Chip)',
+        category: 'Hardware',
+        definition: 'Neural Processing Unit—a specialized, battery-friendly processor inside modern phones and laptops designed to run AI tasks offline.'
+      },
+      {
+        term: 'Latency',
+        category: 'Hardware',
+        definition: 'The delay measured in milliseconds (ms) between sending a request to an AI and seeing the first part of its answer appear.'
+      },
+      {
+        term: 'Hallucinations',
+        category: 'Ethics',
+        definition: 'When an AI confidently invents false facts, fake citations, or wrong answers because it is predicting likely-sounding words rather than checking a database.'
+      },
+      {
+        term: 'C2PA Watermarking',
+        category: 'Ethics',
+        definition: 'Digital nutrition labels attached to photos and videos that show whether an image was captured by a real camera or generated by AI.'
+      }
+    ];
+
+    function setGlossaryCategory(category) {
+      appState.glossaryCategory = category;
+      document.querySelectorAll('.guide-cat-btn').forEach(btn => {
+        const isCurrent = btn.dataset.guideCat === category;
+        btn.className = isCurrent
+          ? 'guide-cat-btn px-4 py-2 rounded-full text-xs font-medium bg-[#EA580C] text-white whitespace-nowrap'
+          : 'guide-cat-btn theme-card px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap hover:border-[#EA580C]';
+      });
+      renderGlossary();
+    }
+
+    function toggleBookmarkTerm(term) {
+      if (appState.bookmarkedTerms.has(term)) {
+        appState.bookmarkedTerms.delete(term);
+        showToast(`Removed "${term}" from saved`);
+      } else {
+        appState.bookmarkedTerms.add(term);
+        showToast(`Saved "${term}"`);
+      }
+      try {
+        localStorage.setItem('axon_bookmarks', JSON.stringify(Array.from(appState.bookmarkedTerms)));
+      } catch (e) {}
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const grid = document.getElementById('glossaryGrid');
+      const searchInput = document.getElementById('glossarySearchInput');
+      const countBadge = document.getElementById('bookmarkCountBadge');
+
+      if (countBadge) countBadge.textContent = appState.bookmarkedTerms.size;
+      if (!grid) return;
+
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const activeCat = appState.glossaryCategory;
+
+      const filtered = glossaryTerms.filter(item => {
+        const matchesCat =
+          activeCat === 'All' ||
+          (activeCat === 'Bookmarked' && appState.bookmarkedTerms.has(item.term)) ||
+          item.category === activeCat;
+
+        const matchesQuery =
+          !query ||
+          item.term.toLowerCase().includes(query) ||
+          item.definition.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full theme-card rounded-3xl p-8 text-center">
+            <p class="font-mono text-xs theme-text-secondary">No matching AI words found. Try clearing your search or switching categories.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isSaved = appState.bookmarkedTerms.has(item.term);
+        return `
+          <article class="theme-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-[#EA580C] font-semibold">
+                  ${escapeHtml(item.category)}
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleBookmarkTerm('${escapeHtml(item.term)}')"
+                  aria-label="Bookmark ${escapeHtml(item.term)}"
+                  class="font-mono text-xs px-2.5 py-1 rounded-full transition-colors ${isSaved ? 'bg-[#C8E134] text-[#111010] font-bold' : 'theme-card-subtle theme-text-secondary hover:text-[#EA580C]'}"
+                >
+                  ${isSaved ? '★ Saved' : '☆ Save'}
+                </button>
+              </div>
+              <h3 class="display-serif text-3xl">${escapeHtml(item.term)}</h3>
+              <p class="text-xs theme-text-secondary leading-relaxed">${escapeHtml(item.definition)}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ------------------------------------------------------------------------
+       11. INITIALIZATION & GLOBAL EXPORTS
+       ------------------------------------------------------------------------ */
+    window.onload = function () {
+      try {
+        const savedTheme = localStorage.getItem('axon_theme');
+        if (savedTheme === 'dark') {
+          applyTheme(true);
+        }
+        const savedBookmarks = JSON.parse(localStorage.getItem('axon_bookmarks') || 'null');
+        if (Array.isArray(savedBookmarks)) {
+          appState.bookmarkedTerms = new Set(savedBookmarks);
+        }
+      } catch (e) {}
+
+      setHomeStackTab(0);
+      selectTokenizerPreset(0);
+      updatePromptArchitect();
+      selectDiffusionPreset(0);
+      inspectVisionObject(0);
+      filterVisionBoxes();
+      renderVectorCanvas();
+      updateEdgeSimulator();
+      renderGlossary();
+    };
+
+    window.addEventListener('resize', () => {
+      if (appState.currentPage === 'lab') {
+        renderDiffusionCanvas();
+        renderVectorCanvas();
+      }
+    });
+
+    Object.assign(window, {
+      navigateTo,
+      toggleTheme,
+      toggleMobileMenu,
+      setHomeStackTab,
+      openLabModule,
+      handleHeroPromptSubmit,
+      cycleShowcaseHighlight,
+      switchLabModule,
+      selectTokenizerPreset,
+      activateCustomTokenizer,
+      clearCustomTokenizer,
+      resetTokenizer,
+      copyActiveTokenizerText,
+      updateTokenizerLab,
+      updatePromptArchitect,
+      resetPromptArchitect,
+      copyPromptTemplate,
+      selectDiffusionPreset,
+      setDiffusionStep,
+      resetDiffusion,
+      runAutoDenoise,
+      renderDiffusionCanvas,
+      switchPerceptionMode,
+      inspectVisionObject,
+      filterVisionBoxes,
+      selectVectorWord,
+      handleVectorCanvasClick,
+      renderVectorCanvas,
+      setEdgeMode,
+      updateEdgeSimulator,
+      setGlossaryCategory,
+      toggleBookmarkTerm,
+      renderGlossary
+    });
+  </script>
+</body>
+</html>
