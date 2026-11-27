@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AXON — Interactive AI Architecture &amp; Perception Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- FLOATING PILL NAVIGATION -->
+  <header class="site-header">
+    <nav class="nav-pill-bar" aria-label="Primary Navigation">
+      <button type="button" class="brand-btn" onclick="navigateTo('home')">
+        <span class="brand-dot"></span>
+        <span class="brand-name">AXON</span>
+      </button>
+
+      <div class="nav-links-desktop" id="desktopNavLinks">
+        <button type="button" class="nav-link active" data-nav="home" onclick="navigateTo('home')">Home</button>
+        <button type="button" class="nav-link" data-nav="lab" onclick="navigateTo('lab')">AXON Lab</button>
+        <button type="button" class="nav-link" data-nav="architecture" onclick="navigateTo('architecture')">Architecture</button>
+        <button type="button" class="nav-link" data-nav="guide" onclick="navigateTo('guide')">Field Guide</button>
+        <button type="button" class="nav-link" data-nav="about" onclick="navigateTo('about')">About</button>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark or Light Mode">
+          <span id="themeIcon">☀</span>
+          <span id="themeLabel">Light</span>
+        </button>
+        <button type="button" class="btn-orange-pill nav-cta-desktop" onclick="openLabModule(1)">
+          Launch Lab
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu">
+          ☰
+        </button>
+      </div>
+    </nav>
+
+    <!-- MOBILE DRAWER MENU -->
+    <div class="mobile-drawer" id="mobileDrawer">
+      <button type="button" class="mobile-nav-link active" data-nav="home" onclick="navigateTo('home')">01. Home</button>
+      <button type="button" class="mobile-nav-link" data-nav="lab" onclick="navigateTo('lab')">02. AXON Lab (5 Tools)</button>
+      <button type="button" class="mobile-nav-link" data-nav="architecture" onclick="navigateTo('architecture')">03. Architecture &amp; Hardware</button>
+      <button type="button" class="mobile-nav-link" data-nav="guide" onclick="navigateTo('guide')">04. Field Guide &amp; Ethics</button>
+      <button type="button" class="mobile-nav-link" data-nav="about" onclick="navigateTo('about')">05. About AXON</button>
+      <button type="button" class="btn-orange-pill mobile-drawer-cta" onclick="openLabModule(1)">Open 5-in-1 AXON Lab →</button>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+
+    <!-- =========================================================
+         VIEW 01: HOME (THE AI PIPELINE WALKTHROUGH)
+         ========================================================= -->
+    <section id="view-home" class="page-view active">
+      <!-- HERO SECTION -->
+      <div class="hero-section">
+        <div class="container hero-inner">
+          <span class="eyebrow-tag">INTERACTIVE AI ARCHITECTURE &amp; PERCEPTION STUDIO</span>
+          <h1 class="display-title hero-title">One studio.<br />Every intelligence layer.</h1>
+
+          <!-- 9-CARD PERSPECTIVE STRIP -->
+          <div class="perspective-strip" aria-label="Interactive AI Layers Strip">
+            <button type="button" class="p-card p-card-1 p-art-wave" onclick="openLabModule(1)" title="Open Word Splitter">
+              <svg viewBox="0 0 120 180" fill="none"><path d="M-10 30 Q 40 10, 60 60 T 130 90 M-10 60 Q 40 40, 60 90 T 130 120 M-10 90 Q 40 70, 60 120 T 130 150 M-10 120 Q 40 100, 60 150 T 130 180" stroke="#34D399" stroke-width="1.6" opacity="0.85"/></svg>
+              <span class="p-card-tag">01</span>
+            </button>
+            <button type="button" class="p-card p-card-2 p-art-spiral" onclick="openLabModule(2)" title="Open Prompt Builder">
+              <svg viewBox="0 0 120 180" fill="none"><circle cx="60" cy="90" r="14" stroke="#C4B5FD" stroke-width="1.8"/><circle cx="60" cy="90" r="28" stroke="#A78BFA" stroke-width="1.6" stroke-dasharray="6 4"/><circle cx="60" cy="90" r="42" stroke="#DDD6FE" stroke-width="1.4"/></svg>
+              <span class="p-card-tag">02</span>
+            </button>
+            <button type="button" class="p-card p-card-3 p-art-diffusion" onclick="openLabModule(3)" title="Open Image Unblurrer">
+              <svg viewBox="0 0 120 180" fill="none"><circle cx="60" cy="90" r="36" fill="#FDBA74" opacity="0.35"/><circle cx="60" cy="90" r="22" fill="#FED7AA" opacity="0.7"/><circle cx="60" cy="90" r="10" fill="#FFF7ED"/></svg>
+              <span class="p-card-tag">03</span>
+            </button>
+            <button type="button" class="p-card p-card-4 p-art-vision" onclick="openLabModule(4)" title="Open AI Vision &amp; Map">
+              <svg viewBox="0 0 120 180" fill="none"><polygon points="60,48 94,76 80,124 40,124 26,76" fill="#38BDF8" opacity="0.45" stroke="#BAE6FD" stroke-width="1.8"/></svg>
+              <span class="p-card-tag">04</span>
+            </button>
+            <button type="button" class="p-card p-card-5 p-art-npu" onclick="openLabModule(5)" title="Open Phone Chip vs. Cloud">
+              <svg viewBox="0 0 120 180" fill="none"><rect x="34" y="64" width="52" height="52" rx="10" stroke="#111010" stroke-width="2.5"/><rect x="46" y="76" width="28" height="28" rx="5" fill="#111010"/></svg>
+              <span class="p-card-tag dark-tag">05</span>
+            </button>
+            <button type="button" class="p-card p-card-6 p-art-wave" onclick="openLabModule(1)" title="Open Word Splitter">
+              <svg viewBox="0 0 120 180" fill="none"><path d="M-10 35 Q 45 15, 65 65 T 130 95 M-10 70 Q 45 50, 65 100 T 130 130 M-10 105 Q 45 85, 65 135 T 130 165" stroke="#34D399" stroke-width="1.6" opacity="0.85"/></svg>
+              <span class="p-card-tag">01</span>
+            </button>
+            <button type="button" class="p-card p-card-7 p-art-diffusion" onclick="openLabModule(3)" title="Open Image Unblurrer">
+              <svg viewBox="0 0 120 180" fill="none"><circle cx="60" cy="90" r="36" fill="#FDBA74" opacity="0.35"/><circle cx="60" cy="90" r="22" fill="#FED7AA" opacity="0.7"/><circle cx="60" cy="90" r="10" fill="#FFF7ED"/></svg>
+              <span class="p-card-tag">03</span>
+            </button>
+            <button type="button" class="p-card p-card-8 p-art-spiral" onclick="openLabModule(2)" title="Open Prompt Builder">
+              <svg viewBox="0 0 120 180" fill="none"><circle cx="60" cy="90" r="16" stroke="#C4B5FD" stroke-width="1.8"/><circle cx="60" cy="90" r="32" stroke="#A78BFA" stroke-width="1.6"/><circle cx="60" cy="90" r="46" stroke="#DDD6FE" stroke-width="1.4" stroke-dasharray="5 5"/></svg>
+              <span class="p-card-tag">02</span>
+            </button>
+            <button type="button" class="p-card p-card-9 p-art-vision" onclick="openLabModule(4)" title="Open AI Vision &amp; Map">
+              <svg viewBox="0 0 120 180" fill="none"><polygon points="60,46 96,78 82,128 38,128 24,78" fill="#38BDF8" opacity="0.45" stroke="#BAE6FD" stroke-width="1.8"/></svg>
+              <span class="p-card-tag">04</span>
+            </button>
+          </div>
+
+          <p class="hero-subtitle">
+            Open the black box of AI—test how words split into tokens, how prompts shape answers, how static clears into pictures, and how your phone's chip compares to the cloud.
+          </p>
+
+          <!-- QUICK-TEST PROMPT BAR -->
+          <form class="hero-prompt-bar" onsubmit="handleHeroPromptSubmit(event)">
+            <input
+              type="text"
+              id="heroQuickInput"
+              class="hero-prompt-input"
+              placeholder="Enter a prompt to split into tokens..."
+              value="How does AI turn static noise into a sharp picture?"
+              aria-label="Quick test prompt input"
+            />
+            <button type="submit" class="hero-prompt-submit" aria-label="Test prompt">→</button>
+          </form>
+
+          <!-- INSTANT MINI TOKENIZER OUTPUT -->
+          <div class="hero-quick-result" id="heroQuickResult">
+            <div class="hero-quick-meta">
+              <span class="mono-badge" id="heroQuickCount">10 TOKENS • 51 CHARS</span>
+              <button type="button" class="text-link-orange" onclick="openLabModule(1)">Open Full Word Splitter →</button>
+            </div>
+            <div class="token-pill-wrap compact-pills" id="heroQuickTokens"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DARK FIVE CORE ENGINES SHOWCASE -->
+      <div class="dark-showcase-section">
+        <div class="container">
+          <div class="section-header-center light-on-dark">
+            <span class="eyebrow-tag dark-eyebrow">THE FIVE CORE ENGINES</span>
+            <h2 class="display-title section-title">Five core engines.<br />One interactive AI lab.</h2>
+            <p class="section-subtitle">Click any engine below to test how AI reads, thinks, sees, and runs on hardware in real time.</p>
+          </div>
+
+          <div class="engines-grid" id="homeEnginesGrid">
+            <!-- Engine 01 -->
+            <article class="engine-card highlighted" data-engine="1" onclick="openLabModule(1)">
+              <div class="engine-art p-art-wave">
+                <svg viewBox="0 0 160 120" fill="none"><path d="M0 25 Q 50 5, 80 45 T 160 65 M0 50 Q 50 30, 80 70 T 160 90 M0 75 Q 50 55, 80 95 T 160 115" stroke="#34D399" stroke-width="1.8"/></svg>
+              </div>
+              <div class="engine-body">
+                <span class="engine-num">01 • TOKEN &amp; TEMP</span>
+                <h3 class="engine-title">Word Splitter</h3>
+                <p class="engine-desc">This tool shows how an AI breaks your sentence down into smaller word pieces called tokens so it can read them as numbers. You can also slide the creativity meter up or down to see how the AI shifts from giving safe, predictable answers to wild, imaginative ones.</p>
+              </div>
+            </article>
+
+            <!-- Engine 02 -->
+            <article class="engine-card" data-engine="2" onclick="openLabModule(2)">
+              <div class="engine-art p-art-spiral">
+                <svg viewBox="0 0 160 120" fill="none"><circle cx="80" cy="60" r="14" stroke="#C4B5FD" stroke-width="2"/><circle cx="80" cy="60" r="28" stroke="#A78BFA" stroke-width="1.8" stroke-dasharray="6 4"/><circle cx="80" cy="60" r="42" stroke="#DDD6FE" stroke-width="1.5"/></svg>
+              </div>
+              <div class="engine-body">
+                <span class="engine-num">02 • PROMPT ARCHITECT</span>
+                <h3 class="engine-title">Prompt Builder</h3>
+                <p class="engine-desc">This simulator demonstrates how adding clear details—like a specific role, step-by-step thinking, and formatting rules—dramatically improves AI answers. It scores your prompt's clarity and shows a side-by-side comparison between a vague request and a structured one.</p>
+              </div>
+            </article>
+
+            <!-- Engine 03 -->
+            <article class="engine-card" data-engine="3" onclick="openLabModule(3)">
+              <div class="engine-art p-art-diffusion">
+                <svg viewBox="0 0 160 120" fill="none"><circle cx="80" cy="60" r="38" fill="#FDBA74" opacity="0.35"/><circle cx="80" cy="60" r="24" fill="#FED7AA" opacity="0.7"/><circle cx="80" cy="60" r="11" fill="#FFF7ED"/></svg>
+              </div>
+              <div class="engine-body">
+                <span class="engine-num">03 • DIFFUSION SANDBOX</span>
+                <h3 class="engine-title">Image Unblurrer</h3>
+                <p class="engine-desc">This canvas shows how AI image generators start with pure random static and gradually clean it up step by step into a clear picture. Dragging the denoising slider lets you watch a blurry, noisy mess transform into sharp shapes and colors right before your eyes.</p>
+              </div>
+            </article>
+
+            <!-- Engine 04 -->
+            <article class="engine-card" data-engine="4" onclick="openLabModule(4)">
+              <div class="engine-art p-art-vision">
+                <svg viewBox="0 0 160 120" fill="none"><polygon points="80,22 118,52 104,96 56,96 42,52" fill="#38BDF8" opacity="0.45" stroke="#BAE6FD" stroke-width="2"/></svg>
+              </div>
+              <div class="engine-body">
+                <span class="engine-num">04 • MACHINE PERCEPTION</span>
+                <h3 class="engine-title">AI Vision &amp; Map</h3>
+                <p class="engine-desc">In camera mode, you can tap objects in a scene to see how AI draws boxes around items and calculates how sure it is about what they are. In word-map mode, you can compare two words on a grid to see how the AI groups related ideas close together by meaning.</p>
+              </div>
+            </article>
+
+            <!-- Engine 05 -->
+            <article class="engine-card" data-engine="5" onclick="openLabModule(5)">
+              <div class="engine-art p-art-npu">
+                <svg viewBox="0 0 160 120" fill="none"><rect x="52" y="32" width="56" height="56" rx="10" stroke="#111010" stroke-width="2.5"/><rect x="66" y="46" width="28" height="28" rx="5" fill="#111010"/></svg>
+              </div>
+              <div class="engine-body">
+                <span class="engine-num">05 • CLOUD VS. EDGE NPU</span>
+                <h3 class="engine-title">Phone Chip vs. Cloud</h3>
+                <p class="engine-desc">This switch lets you compare running an AI task over the internet on big cloud servers versus running it directly on your phone's built-in AI chip. Flipping between the two reveals the real-world trade-offs in response speed, battery drain, offline access, and personal data privacy.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="showcase-controls">
+            <button type="button" class="circle-nav-btn" onclick="cycleShowcaseHighlight(-1)" aria-label="Previous Engine">←</button>
+            <button type="button" class="circle-nav-btn" onclick="cycleShowcaseHighlight(1)" aria-label="Next Engine">→</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PREVIEW STACK -->
+      <div class="preview-stack-section">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="eyebrow-tag">HANDS-ON PREVIEW</span>
+            <h2 class="display-title section-title">Intelligence, in your hands.</h2>
+            <p class="section-subtitle">Switch between the five intelligence layers below to preview how each tool responds in real time.</p>
+          </div>
+
+          <div class="stack-stage">
+            <div class="stack-back-card stack-left" aria-hidden="true">
+              <span class="mono-badge">LOCAL NPU</span>
+              <strong class="stack-stat">12 ms</strong>
+            </div>
+
+            <div class="stack-front-card" id="homeStackCard">
+              <!-- Dynamic preview injected by JS -->
+            </div>
+
+            <div class="stack-back-card stack-right" aria-hidden="true">
+              <span class="mono-badge">TOKENS</span>
+              <strong class="stack-stat">12</strong>
+            </div>
+          </div>
+
+          <div class="stack-filter-bar" role="tablist" aria-label="Intelligence Layer Preview Tabs">
+            <button type="button" class="stack-pill active" data-stack="tokenization" onclick="setHomeStackTab('tokenization')">Tokenization</button>
+            <button type="button" class="stack-pill" data-stack="prompting" onclick="setHomeStackTab('prompting')">Prompting</button>
+            <button type="button" class="stack-pill" data-stack="diffusion" onclick="setHomeStackTab('diffusion')">Diffusion</button>
+            <button type="button" class="stack-pill" data-stack="perception" onclick="setHomeStackTab('perception')">Perception</button>
+            <button type="button" class="stack-pill" data-stack="edgenpu" onclick="setHomeStackTab('edgenpu')">Edge NPU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- THE STORY BEHIND AXON + CREATOR CARD -->
+      <div class="story-section">
+        <div class="container story-grid">
+          <div class="story-copy">
+            <span class="eyebrow-tag">ORIGIN &amp; PURPOSE</span>
+            <h2 class="display-title section-title">The Story Behind AXON</h2>
+            <p>
+              In the human brain, an axon is the tiny pathway that carries signals from one brain cell to another—allowing us to see, think, and make sense of the world around us.
+            </p>
+            <p>
+              We named this platform AXON because it traces that exact kind of journey inside Artificial Intelligence. Instead of leaving AI as a mysterious "black box," it shows how information travels step by step: from the words you type, to how the system understands meaning, builds images out of static, and runs on your phone's hardware.
+            </p>
+            <p>
+              Rather than burying you in boring walls of technical jargon, AXON gives students and everyday users five hands-on tools to test, tweak, and see how AI really works right inside their browser—no sign-ups or setup needed.
+            </p>
+          </div>
+
+          <div class="creator-dark-card">
+            <span class="eyebrow-tag dark-eyebrow">DEVELOPER &amp; DESIGNER</span>
+            <h3 class="display-title creator-headline">Curiosity is the stack.</h3>
+
+            <div class="creator-bio-row">
+              <div class="creator-photo-box">
+                <img src="aizenclaire.jpg" alt="Aizen Claire Cruz" class="creator-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="creator-photo-fallback">AC</div>
+              </div>
+              <div class="creator-info">
+                <h4 class="creator-name">Aizen Claire Cruz</h4>
+                <p class="creator-sub">BSIT — Mobile &amp; Web Development • Trimex Colleges</p>
+                <p class="creator-bio-text">
+                  I conceptualized, designed, and built AXON from scratch to turn intimidating Artificial Intelligence concepts into visual, hands-on tools that students and everyday users can easily test on both desktop and mobile.
+                </p>
+              </div>
+            </div>
+
+            <div class="creator-pills">
+              <span class="dark-chip">5 Interactive Tools</span>
+              <span class="dark-chip">HTML5 • CSS3 • JS</span>
+              <span class="dark-chip">100% Offline Ready</span>
+            </div>
+
+            <div class="creator-card-actions">
+              <button type="button" class="btn-orange-pill" onclick="openLabModule(1)">Explore the 5 Tools →</button>
+              <button type="button" class="btn-dark-outline" onclick="navigateTo('about')">Read Full Story</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 02: AXON LAB (5-IN-1 INTERACTIVE STUDIO)
+         ========================================================= -->
+    <section id="view-lab" class="page-view">
+      <div class="container page-container">
+        <div class="page-header-row">
+          <div>
+            <span class="eyebrow-tag">5-IN-1 INTERACTIVE STUDIO</span>
+            <h1 class="display-title page-title">AXON Lab</h1>
+            <p class="page-subtitle">Switch between all five real-time AI simulators below. Drag sliders, toggle checkboxes, and tap targets to inspect how AI works under the hood.</p>
+          </div>
+          <button type="button" class="btn-secondary-pill" onclick="resetCurrentLabModule()">↻ Reset Current Tool</button>
+        </div>
+
+        <!-- HORIZONTALLY SCROLLABLE LAB MODULE TABS -->
+        <div class="lab-tabs-bar" role="tablist" aria-label="AXON Lab Simulators">
+          <button type="button" class="lab-tab active" data-lab-tab="1" onclick="switchLabModule(1)">01. Word Splitter</button>
+          <button type="button" class="lab-tab" data-lab-tab="2" onclick="switchLabModule(2)">02. Prompt Builder</button>
+          <button type="button" class="lab-tab" data-lab-tab="3" onclick="switchLabModule(3)">03. Image Unblurrer</button>
+          <button type="button" class="lab-tab" data-lab-tab="4" onclick="switchLabModule(4)">04. AI Vision &amp; Map</button>
+          <button type="button" class="lab-tab" data-lab-tab="5" onclick="switchLabModule(5)">05. Phone Chip vs. Cloud</button>
+        </div>
+
+        <!-- =====================================================
+             MODULE 01: WORD SPLITTER (TOKEN & CREATIVITY)
+             ===================================================== -->
+        <div id="lab-panel-1" class="lab-panel active">
+          <div class="module-intro-banner">
+            <strong>01. Word Splitter (Token &amp; Creativity):</strong> This tool shows how an AI breaks your sentence down into smaller word pieces called tokens so it can read them as numbers. You can also slide the creativity meter up or down to see how the AI shifts from giving safe, predictable answers to wild, imaginative ones.
+          </div>
+
+          <div class="lab-split-grid">
+            <!-- LEFT CONTROLS -->
+            <div class="lab-card">
+              <div class="card-top-row">
+                <span class="mono-badge">STEP 1 • PICK A QUICK PRESET (NON-EDITABLE)</span>
+                <span class="status-pill-neutral">LOCKED PRESETS</span>
+              </div>
+
+              <div class="preset-btn-group" id="wsPresetButtons">
+                <button type="button" class="preset-pill active" data-preset="0" onclick="selectWordSplitterPreset(0)">1. How AI Reads</button>
+                <button type="button" class="preset-pill" data-preset="1" onclick="selectWordSplitterPreset(1)">2. Robot in Manila</button>
+                <button type="button" class="preset-pill" data-preset="2" onclick="selectWordSplitterPreset(2)">3. Blue Sky Science</button>
+                <button type="button" class="preset-pill" data-preset="3" onclick="selectWordSplitterPreset(3)">4. Study Cafe Tagline</button>
+                <button type="button" class="preset-pill" data-preset="4" onclick="selectWordSplitterPreset(4)">5. Future Phones</button>
+              </div>
+
+              <div class="locked-preset-box" id="wsLockedPresetBox">
+                <div class="locked-preset-header">
+                  <span>LOCKED PRESET SENTENCE</span>
+                  <span>READ-ONLY</span>
+                </div>
+                <p class="locked-preset-text" id="wsLockedPresetText"></p>
+              </div>
+
+              <!-- SEPARATE TYPING BOX (TOKENIZER ONLY) -->
+              <div class="custom-typing-wrapper" id="wsCustomWrapper">
+                <div class="custom-typing-header">
+                  <label for="labCustomTokenInput" class="mono-badge">SEPARATE TYPING BOX (TOKENIZER ONLY)</label>
+                  <button type="button" class="clear-input-btn" id="wsClearCustomBtn" onclick="clearCustomTokenInput()" style="display:none;">Clear ×</button>
+                </div>
+                <textarea
+                  id="labCustomTokenInput"
+                  class="custom-token-textarea"
+                  rows="2"
+                  placeholder="Type or paste your own sentence here to split it into numbered token pills..."
+                  oninput="handleCustomTokenTyping()"
+                ></textarea>
+                <p class="helper-caption">
+                  Because AXON runs 100% offline, typing here splits your text into live numbered token pills without triggering the AI reply or next-word guesses.
+                </p>
+              </div>
+
+              <!-- CREATIVITY SLIDER & SVG DIAL -->
+              <div class="creativity-control-box">
+                <div class="dial-flex-row">
+                  <div class="dial-gauge-wrap">
+                    <svg viewBox="0 0 120 72" class="creativity-dial-svg" aria-hidden="true">
+                      <path d="M 14 60 A 46 46 0 0 1 106 60" fill="none" stroke="#DCDCD7" stroke-width="8" stroke-linecap="round" />
+                      <path d="M 14 60 A 46 46 0 0 1 48 16" fill="none" stroke="#0891B2" stroke-width="8" stroke-linecap="round" />
+                      <path d="M 48 16 A 46 46 0 0 1 78 18" fill="none" stroke="#EA580C" stroke-width="8" stroke-linecap="round" />
+                      <path d="M 78 18 A 46 46 0 0 1 106 60" fill="none" stroke="#9333EA" stroke-width="8" stroke-linecap="round" />
+                      <line id="wsDialNeedle" x1="60" y1="60" x2="32" y2="28" stroke="#111010" stroke-width="3" stroke-linecap="round" />
+                      <circle cx="60" cy="60" r="5" fill="#EA580C" />
+                    </svg>
+                    <span class="dial-profile-label" id="wsDialProfileName">Explainer Dial</span>
+                  </div>
+
+                  <div class="slider-col">
+                    <div class="slider-label-row">
+                      <label for="wsTempSlider" class="control-label">Creativity Slider</label>
+                      <span class="temp-badge" id="wsTempBadge">0.2 • SAFE</span>
+                    </div>
+                    <input type="range" id="wsTempSlider" min="0" max="1.5" step="0.1" value="0.2" oninput="updateWordSplitterView()" />
+                    <div class="slider-scale-labels">
+                      <span>0.0 Safe</span>
+                      <span>0.7 Balanced</span>
+                      <span>1.5 Wild</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT OUTPUTS -->
+            <div class="lab-card">
+              <div class="metrics-strip-3">
+                <div class="metric-tile">
+                  <span class="metric-label">TOKEN PIECES</span>
+                  <strong class="metric-value" id="wsTokenCount">0</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">CHARACTERS</span>
+                  <strong class="metric-value" id="wsCharCount">0</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">CONTEXT MEMORY</span>
+                  <strong class="metric-value" id="wsContextText">0 / 4096</strong>
+                </div>
+              </div>
+
+              <div class="progress-track">
+                <div class="progress-fill-orange" id="wsContextBar" style="width: 2%;"></div>
+              </div>
+
+              <div class="sub-block">
+                <div class="card-top-row">
+                  <span class="mono-badge">COLOR-CODED TOKEN PILLS &amp; ID NUMBERS</span>
+                  <span class="helper-caption" id="wsSourceIndicator">Showing: Preset #1</span>
+                </div>
+                <div class="token-pill-wrap" id="wsTokenContainer"></div>
+              </div>
+
+              <!-- OFFLINE NOTICE WHEN TYPING CUSTOM TEXT -->
+              <div class="offline-pause-banner" id="wsOfflineNotice" style="display:none;">
+                <div>
+                  <strong>Offline Mode Active for Custom Typing</strong>
+                  <p>AI reply &amp; next-word guesses are paused while inspecting custom text.</p>
+                </div>
+                <button type="button" class="btn-orange-pill small-btn" onclick="clearCustomTokenInput()">Return to Presets</button>
+              </div>
+
+              <!-- 3 NEXT-WORD GUESSES + SAMPLE AI REPLY -->
+              <div id="wsPredictionSection">
+                <div class="sub-block">
+                  <span class="mono-badge">TOP 3 "NEXT WORD" GUESSES</span>
+                  <div class="guess-bars-list" id="wsGuessBars"></div>
+                </div>
+
+                <div class="sub-block ai-reply-box">
+                  <div class="card-top-row">
+                    <span class="mono-badge">SAMPLE AI REPLY (SHIFTS WITH SLIDER)</span>
+                    <span class="mono-badge accent-orange" id="wsReplyToneTag">SAFE &amp; FACTUAL</span>
+                  </div>
+                  <p class="ai-reply-text" id="wsSampleReplyText"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             MODULE 02: PROMPT BUILDER (PROMPT ARCHITECT)
+             ===================================================== -->
+        <div id="lab-panel-2" class="lab-panel">
+          <div class="module-intro-banner">
+            <strong>02. Prompt Builder (Prompt Architect):</strong> This simulator demonstrates how adding clear details—like a specific role, step-by-step thinking, and formatting rules—dramatically improves AI answers. It scores your prompt's clarity and shows a side-by-side comparison between a vague request and a structured one.
+          </div>
+
+          <div class="lab-split-grid">
+            <!-- LEFT CONTROLS -->
+            <div class="lab-card">
+              <div class="card-top-row">
+                <label for="pbTaskSelect" class="mono-badge">CHOOSE A TASK SCENARIO</label>
+                <button type="button" class="btn-secondary-pill small-btn" onclick="copyTextFromId('pbAssembledPrompt', 'Assembled prompt copied!')">Copy Prompt</button>
+              </div>
+
+              <select id="pbTaskSelect" class="studio-select" onchange="updatePromptBuilder()">
+                <option value="code">Code Fix (Broken Login Form)</option>
+                <option value="design">Design Audit (Mobile Checkout Screen)</option>
+                <option value="study">Study Summary (Photosynthesis Notes)</option>
+              </select>
+
+              <div class="clarity-meter-card">
+                <div class="slider-label-row">
+                  <span class="control-label">Prompt Clarity Score</span>
+                  <strong class="clarity-score-num" id="pbScoreText">25%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill-orange" id="pbScoreBar" style="width: 25%;"></div>
+                </div>
+                <p class="helper-caption" id="pbScoreHint">Base request only. Check the boxes below (+25% each) to guide the AI.</p>
+              </div>
+
+              <div class="checkbox-stack">
+                <label class="studio-checkbox-card">
+                  <input type="checkbox" id="pbCheckRole" onchange="updatePromptBuilder()" />
+                  <div>
+                    <strong>Role Framing (+25%)</strong>
+                    <span>Tell the AI what expert persona to adopt before answering.</span>
+                  </div>
+                </label>
+
+                <label class="studio-checkbox-card">
+                  <input type="checkbox" id="pbCheckSteps" onchange="updatePromptBuilder()" />
+                  <div>
+                    <strong>Step-by-Step Thinking (+25%)</strong>
+                    <span>Ask the AI to break down its reasoning in clear stages.</span>
+                  </div>
+                </label>
+
+                <label class="studio-checkbox-card">
+                  <input type="checkbox" id="pbCheckRules" onchange="updatePromptBuilder()" />
+                  <div>
+                    <strong>Output Rules (+25%)</strong>
+                    <span>Set strict bullet formatting and length limits so the answer stays clean.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- RIGHT OUTPUTS -->
+            <div class="lab-card">
+              <span class="mono-badge">LIVE ASSEMBLED PROMPT</span>
+              <div class="assembled-prompt-box" id="pbAssembledPrompt"></div>
+
+              <div class="comparison-two-col">
+                <div class="reply-compare-card weak">
+                  <div class="card-top-row">
+                    <span class="mono-badge">VAGUE REQUEST REPLY</span>
+                    <span class="status-pill-neutral">25% CLARITY</span>
+                  </div>
+                  <div class="compare-reply-body" id="pbWeakReply"></div>
+                </div>
+
+                <div class="reply-compare-card strong">
+                  <div class="card-top-row">
+                    <span class="mono-badge accent-orange">STRUCTURED REPLY</span>
+                    <span class="mono-badge accent-orange" id="pbStrongBadge">25% CLARITY</span>
+                  </div>
+                  <div class="compare-reply-body" id="pbStructuredReply"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             MODULE 03: IMAGE UNBLURRER (DIFFUSION SANDBOX)
+             ===================================================== -->
+        <div id="lab-panel-3" class="lab-panel">
+          <div class="module-intro-banner">
+            <strong>03. Image Unblurrer (Diffusion Sandbox):</strong> This canvas shows how AI image generators start with pure random static and gradually clean it up step by step into a clear picture. Dragging the denoising slider lets you watch a blurry, noisy mess transform into sharp shapes and colors right before your eyes.
+          </div>
+
+          <div class="lab-split-grid">
+            <!-- LEFT CONTROLS -->
+            <div class="lab-card">
+              <span class="mono-badge">1. SELECT IMAGE SCENE PRESET</span>
+              <div class="preset-btn-group" id="diffPresetButtons">
+                <button type="button" class="preset-pill active" data-scene="sunset" onclick="selectDiffusionScene('sunset')">Sunset Peaks</button>
+                <button type="button" class="preset-pill" data-scene="neon" onclick="selectDiffusionScene('neon')">Neon Grid</button>
+                <button type="button" class="preset-pill" data-scene="shapes" onclick="selectDiffusionScene('shapes')">Geometric Shapes</button>
+              </div>
+
+              <div class="sub-block">
+                <div class="slider-label-row">
+                  <label for="diffStepSlider" class="control-label">2. Denoising Steps Slider</label>
+                  <span class="temp-badge" id="diffStepBadge">Step 1 / 50 • 100% Noise</span>
+                </div>
+                <input type="range" id="diffStepSlider" min="1" max="50" step="1" value="1" oninput="renderDiffusionCanvas()" />
+                <div class="slider-scale-labels">
+                  <span>Step 1 (Pure Static)</span>
+                  <span>Step 25 (Forming)</span>
+                  <span>Step 50 (Sharp)</span>
+                </div>
+              </div>
+
+              <div class="diffusion-actions">
+                <button type="button" class="btn-orange-pill" id="diffAutoPlayBtn" onclick="toggleDiffusionAutoPlay()">▶ Auto-Play Denoising</button>
+                <button type="button" class="btn-secondary-pill" onclick="setDiffusionStep(1)">Back to Static</button>
+              </div>
+
+              <div class="info-callout">
+                <strong>How Diffusion Works:</strong> AI doesn't paint left-to-right like a printer. It starts with pure static noise and subtracts a tiny bit of blur and static at every step until a clear image emerges.
+              </div>
+            </div>
+
+            <!-- RIGHT CANVAS -->
+            <div class="lab-card canvas-center-card">
+              <div class="card-top-row full-w">
+                <span class="mono-badge" id="diffSceneTitle">SCENE: SUNSET PEAKS</span>
+                <span class="mono-badge accent-orange" id="diffNoiseReadout">NOISE: 100%</span>
+              </div>
+
+              <div class="diffusion-canvas-frame">
+                <canvas id="diffusionCanvas" width="440" height="300"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             MODULE 04: AI VISION & WORD MAP (MACHINE PERCEPTION)
+             ===================================================== -->
+        <div id="lab-panel-4" class="lab-panel">
+          <div class="module-intro-banner">
+            <strong>04. AI Vision &amp; Map (Machine Perception):</strong> In camera mode, you can tap objects in a scene to see how AI draws boxes around items and calculates how sure it is about what they are. In word-map mode, you can compare two words on a grid to see how the AI groups related ideas close together by meaning.
+          </div>
+
+          <div class="sub-mode-switch">
+            <button type="button" class="sub-tab-btn active" id="mpTabCamera" onclick="switchPerceptionSubTab('camera')">📷 Camera Mode (Object Detection)</button>
+            <button type="button" class="sub-tab-btn" id="mpTabWordMap" onclick="switchPerceptionSubTab('wordmap')">🧭 Word-Map Mode (Meaning Grid)</button>
+          </div>
+
+          <!-- SUB-MODE A: CAMERA MODE -->
+          <div id="mpCameraPanel" class="lab-split-grid">
+            <div class="lab-card">
+              <div class="card-top-row">
+                <span class="mono-badge">TAP ANY DASHED BOX TO INSPECT</span>
+                <span class="mono-badge accent-orange" id="cvTopBadge">LAPTOP • 97%</span>
+              </div>
+
+              <div class="vision-scene-wrapper">
+                <svg viewBox="0 0 460 290" class="vision-svg" role="img" aria-label="Interactive desk scene with clickable AI bounding boxes">
+                  <!-- Background wall & desk -->
+                  <rect width="460" height="290" rx="12" fill="#E7E5E0" />
+                  <rect x="0" y="195" width="460" height="95" fill="#D4CFC5" />
+                  <line x1="0" y1="195" x2="460" y2="195" stroke="#B8B2A6" stroke-width="2" />
+
+                  <!-- Illustrated Laptop -->
+                  <rect x="125" y="92" width="145" height="95" rx="8" fill="#1F2937" />
+                  <rect x="133" y="100" width="129" height="79" rx="4" fill="#38BDF8" opacity="0.25" />
+                  <polygon points="110,187 285,187 298,204 98,204" fill="#4B5563" />
+
+                  <!-- Illustrated Coffee Mug -->
+                  <rect x="38" y="152" width="42" height="50" rx="6" fill="#EA580C" />
+                  <path d="M 80 162 C 94 162, 94 190, 80 190" fill="none" stroke="#EA580C" stroke-width="5" />
+                  <path d="M 50 140 Q 46 130, 52 122 M 64 140 Q 60 130, 66 122" stroke="#78716C" stroke-width="2" fill="none" stroke-linecap="round" />
+
+                  <!-- Illustrated Smartphone -->
+                  <rect x="315" y="142" width="44" height="72" rx="8" fill="#111010" />
+                  <rect x="320" y="149" width="34" height="56" rx="4" fill="#10B981" opacity="0.35" />
+
+                  <!-- Illustrated Notebook -->
+                  <polygon points="365,212 435,212 445,256 355,256" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <line x1="375" y1="224" x2="425" y2="224" stroke="#D97706" stroke-width="1.5" />
+                  <line x1="372" y1="236" x2="428" y2="236" stroke="#D97706" stroke-width="1.5" />
+
+                  <!-- CLICKABLE BOUNDING BOX 1: LAPTOP -->
+                  <g class="cv-target active" data-obj="laptop" onclick="inspectVisionObject('laptop')">
+                    <rect x="92" y="84" width="212" height="126" rx="6" class="cv-box cv-pulse-cue" />
+                    <rect x="92" y="64" width="112" height="20" rx="4" class="cv-label-bg" />
+                    <text x="100" y="78" class="cv-label-text">Laptop • 97%</text>
+                  </g>
+
+                  <!-- CLICKABLE BOUNDING BOX 2: COFFEE MUG -->
+                  <g class="cv-target" data-obj="mug" onclick="inspectVisionObject('mug')">
+                    <rect x="30" y="120" width="68" height="88" rx="6" class="cv-box cv-pulse-cue" />
+                    <rect x="30" y="100" width="96" height="20" rx="4" class="cv-label-bg" />
+                    <text x="38" y="114" class="cv-label-text">Mug • 94%</text>
+                  </g>
+
+                  <!-- CLICKABLE BOUNDING BOX 3: SMARTPHONE -->
+                  <g class="cv-target" data-obj="phone" onclick="inspectVisionObject('phone')">
+                    <rect x="308" y="135" width="58" height="84" rx="6" class="cv-box cv-pulse-cue" />
+                    <rect x="308" y="115" width="102" height="20" rx="4" class="cv-label-bg" />
+                    <text x="316" y="129" class="cv-label-text">Phone • 91%</text>
+                  </g>
+
+                  <!-- CLICKABLE BOUNDING BOX 4: NOTEBOOK -->
+                  <g class="cv-target" data-obj="notebook" onclick="inspectVisionObject('notebook')">
+                    <rect x="348" y="205" width="102" height="58" rx="6" class="cv-box cv-pulse-cue" />
+                    <rect x="348" y="185" width="104" height="20" rx="4" class="cv-label-bg" />
+                    <text x="356" y="199" class="cv-label-text">Book • 88%</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <div class="lab-card" id="cvInspectorCard">
+              <!-- Populated dynamically by inspectVisionObject() -->
+            </div>
+          </div>
+
+          <!-- SUB-MODE B: WORD-MAP MODE -->
+          <div id="mpWordMapPanel" class="lab-split-grid" style="display:none;">
+            <div class="lab-card">
+              <div class="card-top-row">
+                <span class="mono-badge">TAP ANY TWO WORD DOTS ON THE GRID</span>
+                <button type="button" class="btn-secondary-pill small-btn" onclick="resetWordMapSelection()">Reset Pair</button>
+              </div>
+
+              <div class="wordmap-canvas-wrap">
+                <canvas id="wordMapCanvas" width="440" height="300"></canvas>
+              </div>
+              <p class="helper-caption">Notice how Royalty words, Tech words, and Food &amp; Drink words form separate neighborhoods on the map.</p>
+            </div>
+
+            <div class="lab-card">
+              <span class="mono-badge">MEANING DISTANCE CALCULATOR</span>
+              <h3 class="card-heading-serif" id="wmPairHeading">King ↔ Queen</h3>
+
+              <div class="metrics-strip-3">
+                <div class="metric-tile">
+                  <span class="metric-label">WORD A</span>
+                  <strong class="metric-value small-val" id="wmWordA">King</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">WORD B</span>
+                  <strong class="metric-value small-val" id="wmWordB">Queen</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">SIMILARITY</span>
+                  <strong class="metric-value accent-orange-text" id="wmSimilarity">94%</strong>
+                </div>
+              </div>
+
+              <div class="progress-track">
+                <div class="progress-fill-orange" id="wmSimilarityBar" style="width: 94%;"></div>
+              </div>
+
+              <div class="info-callout" id="wmExplanationBox">
+                <strong>Very Close Neighbors:</strong> "King" and "Queen" sit right next to each other because both describe royal leaders and appear in similar sentences.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             MODULE 05: PHONE CHIP VS. CLOUD (CLOUD VS. EDGE NPU)
+             ===================================================== -->
+        <div id="lab-panel-5" class="lab-panel">
+          <div class="module-intro-banner">
+            <strong>05. Phone Chip vs. Cloud (Cloud vs. Edge NPU):</strong> This switch lets you compare running an AI task over the internet on big cloud servers versus running it directly on your phone's built-in AI chip. Flipping between the two reveals the real-world trade-offs in response speed, battery drain, offline access, and personal data privacy.
+          </div>
+
+          <div class="lab-split-grid">
+            <!-- LEFT CONTROLS -->
+            <div class="lab-card">
+              <label for="edgeTaskSelect" class="mono-badge">1. PICK AN EVERYDAY AI TASK</label>
+              <select id="edgeTaskSelect" class="studio-select" onchange="updateEdgeSimulator()">
+                <option value="voice">Offline Voice Note Transcription</option>
+                <option value="camera">Real-Time Camera Menu Translation</option>
+                <option value="photo">Smart Photo Object Eraser</option>
+              </select>
+
+              <span class="mono-badge" style="margin-top: 16px; display:block;">2. FLIP PROCESSING LOCATION</span>
+              <div class="edge-toggle-switch" role="group" aria-label="Processing Location Switch">
+                <button type="button" class="edge-mode-btn active" id="btnModeNpu" onclick="setEdgeMode('npu')">
+                  📱 Phone AI Chip (Edge NPU)
+                </button>
+                <button type="button" class="edge-mode-btn" id="btnModeCloud" onclick="setEdgeMode('cloud')">
+                  ☁️ Cloud Data Center
+                </button>
+              </div>
+
+              <div class="pipeline-diagram-box" id="edgePipelineDiagram">
+                <!-- Updated dynamically -->
+              </div>
+            </div>
+
+            <!-- RIGHT TELEMETRY -->
+            <div class="lab-card">
+              <div class="card-top-row">
+                <span class="mono-badge">LIVE HARDWARE TRADE-OFFS</span>
+                <span class="mono-badge accent-orange" id="edgeModeBadge">RUNNING ON PHONE NPU</span>
+              </div>
+
+              <div class="telemetry-grid-4">
+                <div class="telemetry-tile">
+                  <span class="metric-label">RESPONSE SPEED</span>
+                  <strong class="metric-value" id="edgeLatencyVal">14 ms</strong>
+                  <span class="telemetry-sub" id="edgeLatencyNote">Instant • No internet lag</span>
+                </div>
+
+                <div class="telemetry-tile">
+                  <span class="metric-label">BATTERY DRAIN</span>
+                  <strong class="metric-value" id="edgeBatteryVal">Low</strong>
+                  <span class="telemetry-sub" id="edgeBatteryNote">Dedicated low-watt NPU</span>
+                </div>
+
+                <div class="telemetry-tile">
+                  <span class="metric-label">OFFLINE ACCESS</span>
+                  <strong class="metric-value" id="edgeOfflineVal">Yes (100%)</strong>
+                  <span class="telemetry-sub" id="edgeOfflineNote">Works in airplane mode</span>
+                </div>
+
+                <div class="telemetry-tile">
+                  <span class="metric-label">DATA PRIVACY</span>
+                  <strong class="metric-value" id="edgePrivacyVal">Maximum</strong>
+                  <span class="telemetry-sub" id="edgePrivacyNote">Data never leaves device</span>
+                </div>
+              </div>
+
+              <div class="info-callout" id="edgeSummaryNote"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 03: ARCHITECTURE & HARDWARE
+         ========================================================= -->
+    <section id="view-architecture" class="page-view">
+      <div class="container page-container">
+        <div class="page-header-row">
+          <div>
+            <span class="eyebrow-tag">SYSTEM BLUEPRINTS &amp; SILICON</span>
+            <h1 class="display-title page-title">Architecture &amp; Hardware</h1>
+            <p class="page-subtitle">A clear, jargon-free guide to the three major families of AI models and the physical computer chips that power them.</p>
+          </div>
+          <button type="button" class="btn-orange-pill" onclick="openLabModule(5)">Test Chip Simulator →</button>
+        </div>
+
+        <h2 class="subsection-heading">01. Three Main AI Model Families</h2>
+        <div class="three-col-cards">
+          <article class="ref-card">
+            <span class="mono-badge">TEXT &amp; CODE</span>
+            <h3 class="card-heading-serif">Large Language Models (LLMs)</h3>
+            <p>Trained on vast collections of books, articles, and code to predict the most helpful next word piece (token) one step at a time.</p>
+            <ul class="clean-bullet-list">
+              <li><strong>Best For:</strong> Writing, summarizing notes, translating languages, and debugging code.</li>
+              <li><strong>Watch Out For:</strong> Can occasionally invent plausible-sounding false facts ("hallucinations").</li>
+            </ul>
+          </article>
+
+          <article class="ref-card">
+            <span class="mono-badge accent-orange">IMAGES &amp; VIDEO</span>
+            <h3 class="card-heading-serif">Diffusion Models</h3>
+            <p>Learns how pictures break down into static noise, then reverses that process step-by-step to sculpt brand-new images from text prompts.</p>
+            <ul class="clean-bullet-list">
+              <li><strong>Best For:</strong> Concept art, product mockups, photo restoration, and visual design.</li>
+              <li><strong>Watch Out For:</strong> Requires many denoising steps and heavy graphics math per image.</li>
+            </ul>
+          </article>
+
+          <article class="ref-card">
+            <span class="mono-badge">ALL-IN-ONE</span>
+            <h3 class="card-heading-serif">Multimodal Systems</h3>
+            <p>Combines text, vision, and audio encoders into one shared meaning space so a single AI can look at a photo and talk about it out loud.</p>
+            <ul class="clean-bullet-list">
+              <li><strong>Best For:</strong> Camera assistants, chart reading, voice companions, and accessibility tools.</li>
+              <li><strong>Watch Out For:</strong> Needs careful safety checks across both visual and text inputs.</li>
+            </ul>
+          </article>
+        </div>
+
+        <h2 class="subsection-heading">02. CPU vs. GPU vs. NPU (The Chips Inside Your Device)</h2>
+        <div class="three-col-cards">
+          <article class="ref-card">
+            <span class="mono-badge">THE ORGANIZER</span>
+            <h3 class="card-heading-serif">CPU (Central Processing Unit)</h3>
+            <p>Built with a few ultra-fast cores designed to handle sequential logic, opening apps, and managing your operating system smoothly.</p>
+            <div class="chip-spec-tag">Strength: General everyday tasks &amp; fast decision logic</div>
+          </article>
+
+          <article class="ref-card">
+            <span class="mono-badge accent-orange">THE HEAVY LIFTER</span>
+            <h3 class="card-heading-serif">GPU (Graphics Processing Unit)</h3>
+            <p>Packed with thousands of smaller cores that perform massive matrix calculations all at once—making it the engine behind AI training and cloud servers.</p>
+            <div class="chip-spec-tag">Strength: High-speed parallel math &amp; large AI models</div>
+          </article>
+
+          <article class="ref-card dark-highlight-card">
+            <span class="mono-badge dark-eyebrow">THE PHONE AI SPECIALIST</span>
+            <h3 class="card-heading-serif">NPU (Neural Processing Unit)</h3>
+            <p>A dedicated AI accelerator built directly into modern smartphone and laptop chips to run smart features instantly without draining your battery.</p>
+            <div class="chip-spec-tag dark-chip">Strength: Instant offline AI with ultra-low power use</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 04: FIELD GUIDE & ETHICS
+         ========================================================= -->
+    <section id="view-guide" class="page-view">
+      <div class="container page-container">
+        <div class="page-header-row">
+          <div>
+            <span class="eyebrow-tag">SEARCHABLE DICTIONARY &amp; SAFETY</span>
+            <h1 class="display-title page-title">Field Guide &amp; Ethics</h1>
+            <p class="page-subtitle">Plain-English definitions for essential AI terms—plus practical digital literacy habits for using AI responsibly.</p>
+          </div>
+        </div>
+
+        <!-- SEARCH & FILTER BAR -->
+        <div class="guide-controls-bar">
+          <input
+            type="search"
+            id="guideSearchInput"
+            class="guide-search-input"
+            placeholder="Search terms (e.g., Tokens, Hallucinations, NPU, Watermarking)..."
+            oninput="renderGlossary()"
+            aria-label="Search AI dictionary"
+          />
+          <div class="guide-filter-pills" id="guideCategoryPills">
+            <button type="button" class="filter-pill active" data-cat="All" onclick="setGlossaryCategory('All')">All (10)</button>
+            <button type="button" class="filter-pill" data-cat="Language" onclick="setGlossaryCategory('Language')">Language</button>
+            <button type="button" class="filter-pill" data-cat="Vision" onclick="setGlossaryCategory('Vision')">Vision</button>
+            <button type="button" class="filter-pill" data-cat="Hardware" onclick="setGlossaryCategory('Hardware')">Hardware</button>
+            <button type="button" class="filter-pill" data-cat="Ethics" onclick="setGlossaryCategory('Ethics')">Ethics</button>
+            <button type="button" class="filter-pill" data-cat="Saved" onclick="setGlossaryCategory('Saved')">Saved ★</button>
+          </div>
+        </div>
+
+        <div class="glossary-grid" id="glossaryGrid">
+          <!-- Populated dynamically by renderGlossary() -->
+        </div>
+
+        <h2 class="subsection-heading">Responsible AI &amp; Digital Literacy Checklist</h2>
+        <div class="four-col-cards">
+          <div class="ref-card">
+            <span class="mono-badge accent-orange">01 • FACT-CHECK</span>
+            <h4>Verify Important Answers</h4>
+            <p>Always double-check dates, medical/legal info, and code outputs against trusted primary sources before relying on them.</p>
+          </div>
+          <div class="ref-card">
+            <span class="mono-badge">02 • FAIRNESS</span>
+            <h4>Spot Algorithmic Bias</h4>
+            <p>AI learns from historical human data—meaning blind spots or stereotypes in training data can show up in results.</p>
+          </div>
+          <div class="ref-card">
+            <span class="mono-badge">03 • PRIVACY</span>
+            <h4>Protect Sensitive Data</h4>
+            <p>Avoid pasting passwords, personal IDs, or private school/work records into public cloud AI tools.</p>
+          </div>
+          <div class="ref-card">
+            <span class="mono-badge">04 • AUTHENTICITY</span>
+            <h4>Check for Synthetic Media</h4>
+            <p>Look for C2PA Content Credentials and visual clues before sharing viral images, voices, or videos online.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 05: ABOUT AXON
+         ========================================================= -->
+    <section id="view-about" class="page-view">
+      <div class="container page-container">
+        <div class="page-header-row">
+          <div>
+            <span class="eyebrow-tag">PROJECT BACKGROUND &amp; CREATOR</span>
+            <h1 class="display-title page-title">About AXON</h1>
+            <p class="page-subtitle">Why this interactive studio was created, how its educational simulators work, and the developer behind it.</p>
+          </div>
+        </div>
+
+        <div class="about-split-layout">
+          <!-- LEFT COLUMN: STORY & DISCLAIMER -->
+          <div class="about-story-col">
+            <h2 class="display-title section-title">The Story Behind AXON</h2>
+
+            <div class="story-block">
+              <h3 class="story-subheading">Where the Name Comes From</h3>
+              <p>
+                In the human brain, an axon is the microscopic pathway that carries electrical signals from one brain cell to another. Every time you recognize a friend's face, understand a joke, or form a thought, millions of signals are racing across these pathways in a fraction of a second.
+              </p>
+            </div>
+
+            <div class="story-block">
+              <h3 class="story-subheading">Opening the "Black Box" of AI</h3>
+              <p>
+                To most people, Artificial Intelligence feels like a locked black box—you type a question or a request, and an answer or image magically appears on your screen, with no clue what happened in between. We named this platform AXON because it illuminates that hidden journey step by step: from the moment your words are broken down into numbers, to how the AI weighs creativity, clears blurry static into pictures, recognizes objects on a camera, and runs on the physical chips inside your phone.
+              </p>
+            </div>
+
+            <div class="story-block">
+              <h3 class="story-subheading">Learning by Testing, Not Just Reading</h3>
+              <p>
+                Most resources about AI are either full of intimidating academic jargon or oversimplified buzzwords that don't explain how things actually work. AXON bridges that gap by turning complex Computer Science concepts into a hands-on playground. Instead of passive walls of text, students, teachers, and everyday curious minds get five interactive tools right inside their browser—no accounts, installations, or coding required—where you can drag sliders, flip switches, and see how AI thinks in real time.
+              </p>
+            </div>
+
+            <div class="ref-card disclaimer-card">
+              <span class="mono-badge">EDUCATIONAL SCOPE &amp; REFERENCES</span>
+              <p>
+                <strong>Educational Simulation Notice:</strong> AXON's five lab tools are self-contained, client-side educational models engineered in HTML5, CSS3, and JavaScript to demonstrate core AI principles offline rather than connecting to paid commercial AI APIs.
+              </p>
+              <ul class="clean-bullet-list">
+                <li>Vaswani et al. — <em>Attention Is All You Need</em> (Transformer &amp; Tokenization Foundations)</li>
+                <li>Ho et al. — <em>Denoising Diffusion Probabilistic Models</em> (Iterative Image Denoising)</li>
+                <li>NIST — <em>Artificial Intelligence Risk Management Framework</em> &amp; C2PA Content Credentials</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: DARK CREATOR CARD -->
+          <aside class="about-creator-col">
+            <div class="creator-dark-card">
+              <span class="eyebrow-tag dark-eyebrow">DEVELOPER &amp; DESIGNER</span>
+              <h3 class="display-title creator-headline">Curiosity is the stack.</h3>
+
+              <div class="creator-bio-row">
+                <div class="creator-photo-box">
+                  <img src="aizen.jpg" alt="Aizen Claire Cruz" class="creator-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="creator-photo-fallback">AC</div>
+                </div>
+                <div class="creator-info">
+                  <h4 class="creator-name">Aizen Claire Cruz</h4>
+                  <p class="creator-sub">BSIT — Mobile &amp; Web Development • Trimex Colleges</p>
+                  <p class="creator-bio-text">
+                    I conceptualized, designed, and built AXON from scratch to turn intimidating Artificial Intelligence concepts into visual, hands-on tools that students and everyday users can easily test on both desktop and mobile.
+                  </p>
+                </div>
+              </div>
+
+              <div class="creator-meta-group">
+                <span class="mono-badge dark-eyebrow">WHAT WAS BUILT</span>
+                <div class="creator-pills">
+                  <span class="dark-chip">UI/UX System</span>
+                  <span class="dark-chip">5 Live AI Simulators</span>
+                  <span class="dark-chip">Mobile &amp; Web Parity</span>
+                </div>
+              </div>
+
+              <div class="creator-meta-group">
+                <span class="mono-badge dark-eyebrow">BUILT WITH</span>
+                <div class="creator-pills">
+                  <span class="dark-chip">HTML5 Canvas &amp; SVG</span>
+                  <span class="dark-chip">CSS3 Grid &amp; Variables</span>
+                  <span class="dark-chip">Vanilla JavaScript</span>
+                </div>
+              </div>
+
+              <div class="creator-card-actions">
+                <button type="button" class="btn-orange-pill full-w-btn" onclick="openLabModule(1)">Explore the 5 Tools →</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GLOBAL FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand-col">
+        <span class="footer-wordmark">AXON</span>
+        <p class="footer-tagline">Interactive AI Architecture &amp; Perception Studio — Built for clarity on desktop and mobile.</p>
+      </div>
+
+      <div class="footer-links-col">
+        <button type="button" class="footer-link" onclick="navigateTo('home')">Home</button>
+        <button type="button" class="footer-link" onclick="navigateTo('lab')">AXON Lab</button>
+        <button type="button" class="footer-link" onclick="navigateTo('architecture')">Architecture</button>
+        <button type="button" class="footer-link" onclick="navigateTo('guide')">Field Guide</button>
+        <button type="button" class="footer-link" onclick="navigateTo('about')">About</button>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 AXON • Designed &amp; Developed by Aizen Claire Cruz</span>
+      <span>100% Client-Side • No External Libraries</span>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
